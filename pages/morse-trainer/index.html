@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>莫爾斯電碼訓練卡 Pro — Morse Code Trainer Card Pro</title>
+  <meta name="description" content="專業黑金 PCB 風格莫爾斯電碼訓練卡，支援 CW 蜂鳴音效、LED 二元樹路徑發光、錄音回放、文字自動發報與互動測驗。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d11' stroke='%23d4af37' stroke-width='2'/%3E%3Ccircle cx='11' cy='16' r='3.5' fill='%23ff4d4d'/%3E%3Crect x='17' y='13.5' width='10' height='5' rx='2.5' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workbench-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span>返回 Gemini Hub</span>
+      </a>
+
+      <div class="topbar-title">
+        <span class="pro-tag">PRO 版</span>
+        <h1>莫爾斯電碼訓練卡</h1>
+      </div>
+
+      <button id="mute-toggle" class="icon-pill" type="button" aria-pressed="false" title="切換聲音開關">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <span id="mute-label">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- Left / Center: Authentic Black & Gold PCB Card -->
+    <section class="pcb-stage" aria-label="莫爾斯電碼實體風格訓練卡">
+      <div class="pcb-shell" id="pcb-shell">
+        <svg
+          id="pcb-svg"
+          class="pcb-svg"
+          viewBox="0 0 420 578"
+          role="img"
+          aria-label="Morse Code Trainer Card Pro 互動電路板"
+        >
+          <defs>
+            <!-- PCB surface texture -->
+            <pattern id="pcb-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+              <path d="M 12 0 L 0 0 0 12" fill="none" stroke="rgba(255,255,255,0.022)" stroke-width="0.6" />
+            </pattern>
+
+            <linearGradient id="pcb-surface" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#171a20" />
+              <stop offset="50%" stop-color="#0d0f13" />
+              <stop offset="100%" stop-color="#080a0d" />
+            </linearGradient>
+
+            <linearGradient id="gold-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3d98b" />
+              <stop offset="45%" stop-color="#c99f3c" />
+              <stop offset="100%" stop-color="#997222" />
+            </linearGradient>
+
+            <linearGradient id="gold-pad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f6df98" />
+              <stop offset="100%" stop-color="#b98e2f" />
+            </linearGradient>
+
+            <linearGradient id="usb-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#525866" />
+              <stop offset="30%" stop-color="#b9c0ce" />
+              <stop offset="55%" stop-color="#7c8496" />
+              <stop offset="85%" stop-color="#cbd2df" />
+              <stop offset="100%" stop-color="#4c525f" />
+            </linearGradient>
+
+            <radialGradient id="brass-outer" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fff0b5" />
+              <stop offset="35%" stop-color="#d6aa48" />
+              <stop offset="78%" stop-color="#8b651c" />
+              <stop offset="100%" stop-color="#4e370c" />
+            </radialGradient>
+
+            <radialGradient id="brass-cap" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fff4c7" />
+              <stop offset="45%" stop-color="#deb454" />
+              <stop offset="85%" stop-color="#9e7424" />
+              <stop offset="100%" stop-color="#694b13" />
+            </radialGradient>
+
+            <!-- LED Glow Filters -->
+            <filter id="glow-red" x="-120%" y="-120%" width="340%" height="340%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="10" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="glow-green" x="-120%" y="-120%" width="340%" height="340%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="11" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="glow-amber" x="-120%" y="-120%" width="340%" height="340%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="10" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="trace-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Outer PCB Board -->
+          <rect x="6" y="6" width="408" height="552" rx="18" fill="url(#pcb-surface)" stroke="url(#gold-frame)" stroke-width="3" />
+          <rect x="13" y="13" width="394" height="538" rx="13" fill="url(#pcb-grid)" stroke="rgba(214, 173, 76, 0.42)" stroke-width="1" />
+
+          <!-- Subtle decorative copper bus traces around bottom-left and edges -->
+          <g class="decor-traces" stroke="rgba(212, 175, 55, 0.22)" stroke-width="1.2" fill="none" stroke-linecap="round">
+            <path d="M 24 445 H 126 L 146 465 V 530" />
+            <path d="M 24 452 H 122 L 139 469 V 530" />
+            <path d="M 192 486 V 536" />
+            <path d="M 202 492 V 536" />
+            <path d="M 228 492 V 536" />
+            <path d="M 238 486 V 536" />
+            <path d="M 280 518 H 302" />
+            <path d="M 382 184 V 256 L 396 270 V 426" />
+            <path d="M 390 190 V 252 L 400 262 V 422" />
+            <path d="M 24 190 V 396" />
+          </g>
+
+          <!-- Top-Right Lanyard Mounting Hole -->
+          <circle cx="388" cy="30" r="11" fill="#06080c" stroke="url(#gold-frame)" stroke-width="3" />
+          <circle cx="388" cy="30" r="6.5" fill="#030406" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" />
+
+          <!-- Silkscreen Header -->
+          <text x="26" y="34" class="silk-title">MORSE CODE TRAINER CARD PRO</text>
+          <text x="26" y="49" class="silk-sub">PROFESSIONAL PCB STYLE</text>
+          <text x="26" y="61" class="silk-tiny">Model: MCT-P100 | Rev 2.1 | CW Audio &amp; LED Guide</text>
+
+          <!-- Top-Left Gold Pad / LED Signal Bar Meter -->
+          <g id="signal-meter" transform="translate(26, 70)">
+            <rect x="0" y="0" width="124" height="36" rx="4" fill="#07090d" stroke="rgba(212, 175, 55, 0.5)" stroke-width="1" />
+            <!-- 10 LED bars rendered/controlled by JS -->
+            <g id="meter-bars"></g>
+            <text x="6" y="31" class="silk-micro">TX SIGNAL</text>
+            <text x="118" y="31" text-anchor="end" class="silk-micro" id="meter-wpm-label">15 WPM</text>
+          </g>
+
+          <!-- Top-Right Mini OLED Display -->
+          <g transform="translate(202, 68)">
+            <rect x="0" y="0" width="184" height="44" rx="5" fill="#060910" stroke="url(#gold-frame)" stroke-width="1.4" />
+            <rect x="4" y="4" width="176" height="36" rx="3" fill="#071525" stroke="rgba(96, 165, 250, 0.35)" stroke-width="0.8" />
+            <text x="10" y="18" class="oled-main" id="oled-input">INPUT: -- [--]</text>
+            <text x="10" y="33" class="oled-sub" id="oled-stream">READY · PRESS KEY</text>
+          </g>
+
+          <!-- Legend silkscreen: Left = DAH (-), Right = DIT (.) -->
+          <g class="legend-marks">
+            <text x="180" y="128" text-anchor="end" class="silk-branch-dash">◄ — DAH (長音)</text>
+            <text x="250" y="128" text-anchor="start" class="silk-branch-dot">DIT (短音) • ►</text>
+          </g>
+
+          <!-- Antenna Root Symbol -->
+          <g id="node-ROOT" class="root-antenna" transform="translate(215, 124)">
+            <circle cx="0" cy="0" r="11" fill="rgba(212, 175, 55, 0.08)" stroke="rgba(212, 175, 55, 0.6)" stroke-width="1.2" />
+            <path d="M 0 6 V -5 M -5.5 -5 L 0 0 L 5.5 -5" fill="none" stroke="#f0cf7b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <!-- Dynamic PCB Traces & LED Nodes Layers -->
+          <g id="traces-base"></g>
+          <g id="traces-active"></g>
+          <g id="nodes-layer"></g>
+
+          <!-- Bottom-Left Piezo Buzzer Speaker Grille -->
+          <g id="speaker-grille" transform="translate(28, 466)">
+            <rect x="-4" y="-4" width="102" height="72" rx="8" fill="rgba(255,255,255,0.015)" stroke="rgba(212, 175, 55, 0.32)" stroke-width="1" />
+            <g id="speaker-holes"></g>
+          </g>
+
+          <!-- Bottom-Center Metallic USB-C Port -->
+          <g transform="translate(182, 536)">
+            <rect x="0" y="0" width="56" height="32" rx="6" fill="url(#usb-metal)" stroke="#232730" stroke-width="1.4" />
+            <rect x="8" y="20" width="40" height="7" rx="3.5" fill="#181c24" />
+            <rect x="13" y="22.5" width="30" height="2" rx="1" fill="#8b94a5" />
+          </g>
+
+          <!-- Bottom-Right Silkscreen -->
+          <text x="344" y="544" text-anchor="middle" class="silk-micro">CW TELEGRAPH KEY</text>
+          <text x="344" y="553" text-anchor="middle" class="silk-micro">HOLD / SPACEBAR</text>
+
+          <!-- Bottom-Right Knurled Brass Telegraph Key Button -->
+          <g id="brass-key" class="brass-key" transform="translate(344, 484)" role="button" tabindex="0" aria-label="莫爾斯電鍵：短按為點，長按為劃">
+            <!-- Solder ring & mounting shadow -->
+            <circle cx="0" cy="0" r="42" fill="#050608" stroke="url(#gold-frame)" stroke-width="2" />
+            <circle cx="0" cy="0" r="37" fill="url(#brass-outer)" />
+            <!-- Knurled notches ring -->
+            <circle cx="0" cy="0" r="34" fill="none" stroke="rgba(45, 30, 5, 0.55)" stroke-width="4" stroke-dasharray="2.4 2.4" />
+            <!-- Inner brass plunger cap -->
+            <g class="brass-plunger">
+              <circle cx="0" cy="0" r="24" fill="url(#brass-cap)" stroke="#6c4d12" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="18" fill="none" stroke="rgba(255, 248, 214, 0.45)" stroke-width="1" />
+              <circle id="key-center-led" cx="0" cy="0" r="5" fill="#3a2a0b" stroke="rgba(255,240,180,0.5)" stroke-width="0.8" />
+            </g>
+          </g>
+        </svg>
+
+        <!-- Quick Touch Dit/Dah Helper Bar directly below PCB -->
+        <div class="quick-key-bar" aria-label="快捷發報按鍵">
+          <button id="btn-dit" class="key-helper" type="button">
+            <span class="sym">•</span>
+            <span>DIT 短音 <kbd>Z</kbd></span>
+          </button>
+          <button id="btn-dah" class="key-helper" type="button">
+            <span class="sym">—</span>
+            <span>DAH 長音 <kbd>X</kbd></span>
+          </button>
+          <button id="btn-commit" class="key-helper subtle" type="button" title="立刻確認目前字元">
+            <span>送出字元</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Controls, Audio, Record/Replay, Text TX, Quiz -->
+    <aside class="control-panel" aria-label="功能與控制面板">
+      <!-- Mode Tabs -->
+      <div class="panel-card">
+        <div class="mode-tabs" role="tablist" aria-label="模式切換">
+          <button class="mode-tab active" data-mode="free" role="tab" aria-selected="true" type="button">自由練習</button>
+          <button class="mode-tab" data-mode="tx" role="tab" aria-selected="false" type="button">文字發報</button>
+          <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false" type="button">聽光測驗</button>
+        </div>
+
+        <!-- Mode 1: Free Practice + Decoded Tape -->
+        <div id="mode-free" class="mode-pane">
+          <p class="hint">
+            按住右下角<strong>黃銅電鍵</strong>（或按鍵盤 <kbd>Space</kbd>）開始發報；也可直接<strong>點擊電路板上任一字母 LED</strong> 聽聲看光。
+          </p>
+
+          <div class="tape-box">
+            <div class="tape-header">
+              <span>即時解碼紙帶</span>
+              <div class="tape-actions">
+                <button id="btn-copy-tape" class="mini-btn" type="button">複製</button>
+                <button id="btn-clear-tape" class="mini-btn" type="button">清除</button>
+              </div>
+            </div>
+            <div id="decoded-text" class="decoded-text" aria-live="polite">等待發報...</div>
+            <div id="decoded-morse" class="decoded-morse">目前輸入：—</div>
+          </div>
+
+          <!-- Record & Replay -->
+          <div class="record-bar">
+            <button id="btn-record" class="btn-rec" type="button">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span id="rec-label">開始錄音記錄</span>
+            </button>
+            <button id="btn-replay" class="btn-outline" type="button" disabled>
+              ▶ 聲光回放
+            </button>
+          </div>
+          <p id="rec-status" class="sub-hint">可錄下你的按鍵節奏，再完整回放 LED 與蜂鳴聲。</p>
+        </div>
+
+        <!-- Mode 2: Text to Morse Auto TX -->
+        <div id="mode-tx" class="mode-pane" hidden>
+          <p class="hint">輸入英文文字（A–Z），訓練卡會依序點亮 LED 路徑並發出 CW 聲音。</p>
+          <div class="tx-form">
+            <input
+              id="tx-input"
+              type="text"
+              value="SOS GEMINI"
+              maxlength="48"
+              placeholder="輸入英文字母，例如 SOS 或 HELLO"
+              aria-label="要發報的英文文字"
+            />
+            <div class="tx-actions">
+              <button id="btn-tx-play" class="btn-primary" type="button">▶ 開始聲光發報</button>
+              <button id="btn-tx-stop" class="btn-outline" type="button" disabled>■ 停止</button>
+            </div>
+          </div>
+          <div class="preset-chips">
+            <button class="chip" type="button" data-text="SOS">SOS</button>
+            <button class="chip" type="button" data-text="CQ CQ">CQ CQ</button>
+            <button class="chip" type="button" data-text="HELLO">HELLO</button>
+            <button class="chip" type="button" data-text="GEMINI">GEMINI</button>
+          </div>
+          <div id="tx-progress" class="tx-progress">待機中</div>
+        </div>
+
+        <!-- Mode 3: Interactive Quiz -->
+        <div id="mode-quiz" class="mode-pane" hidden>
+          <p class="hint">依照目標字母敲出正確的莫爾斯電碼，系統會即時驗證並累計連勝。</p>
+          <div class="quiz-box">
+            <div class="quiz-top">
+              <span class="quiz-label">目標字母</span>
+              <span id="quiz-streak" class="quiz-streak">連勝 0</span>
+            </div>
+            <div id="quiz-target" class="quiz-target">A</div>
+            <div id="quiz-feedback" class="quiz-feedback">請用黃銅鍵或空白鍵敲出此字母</div>
+            <div class="quiz-actions">
+              <button id="btn-quiz-hint" class="btn-outline" type="button">播放聲光提示</button>
+              <button id="btn-quiz-next" class="btn-primary" type="button">換下一題</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio & Light Tuning Card -->
+      <div class="panel-card">
+        <h2 class="panel-heading">音頻與振盪器設定</h2>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <label for="slider-freq">CW 音頻頻率</label>
+            <strong id="val-freq">700 Hz</strong>
+          </div>
+          <input id="slider-freq" type="range" min="400" max="1000" step="20" value="700" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <label for="slider-wpm">發報速度 (WPM)</label>
+            <strong id="val-wpm">15 WPM</strong>
+          </div>
+          <input id="slider-wpm" type="range" min="8" max="26" step="1" value="15" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <label for="slider-vol">蜂鳴音量</label>
+            <strong id="val-vol">70%</strong>
+          </div>
+          <input id="slider-vol" type="range" min="0" max="100" step="5" value="70" />
+        </div>
+
+        <div class="tone-selector" role="group" aria-label="音色選擇">
+          <span class="tone-title">振盪器音色</span>
+          <div class="tone-buttons">
+            <button class="tone-btn active" data-wave="sine" type="button">CW 純音</button>
+            <button class="tone-btn" data-wave="buzzer" type="button">實體蜂鳴器</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Highlights matching the card -->
+      <div class="feature-strip" aria-label="核心功能特色">
+        <div class="feat-item">
+          <span class="feat-dot red"></span>
+          <span>LED 路徑光</span>
+        </div>
+        <div class="feat-item">
+          <span class="feat-dot green"></span>
+          <span>CW 音頻反饋</span>
+        </div>
+        <div class="feat-item">
+          <span class="feat-dot amber"></span>
+          <span>錄音回放</span>
+        </div>
+        <div class="feat-item">
+          <span class="feat-dot blue"></span>
+          <span>點擊字母教學</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

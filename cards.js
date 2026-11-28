@@ -6,13 +6,24 @@
  * - title: 卡片標題
  * - description: 卡片簡短說明
  * - category: 分類名稱（上方篩選標籤會自動產生）
- * - icon: 圖示名稱（sparkles | rocket | book | workflow | flask | bookmark | code）
+ * - icon: 圖示名稱（radio | sparkles | rocket | book | workflow | flask | bookmark | code）
  * - accent: 卡片強調色（blue | violet | emerald | cyan | amber | rose）
  * - status: 狀態（"active" 已啟用 | "wip" 開發中 | "planned" 預留擴充）
  * - href: 內頁連結（例如 "./pages/ai-tools/"；尚未建立內頁可保留 ""）
  * - tags: 關鍵字標籤（選填）
  */
 window.HUB_CARDS = [
+  {
+    id: "morse-trainer",
+    title: "莫爾斯電碼訓練卡 Pro",
+    description: "擬真黑金 PCB 摩爾斯電碼練習器，支援即時 CW 蜂鳴聲、LED 路徑發光、錄音回放與文字發報。",
+    category: "工具",
+    icon: "radio",
+    accent: "amber",
+    status: "active",
+    href: "./pages/morse-trainer/",
+    tags: ["CW", "LED", "音效", "PCB"]
+  },
   {
     id: "ai-tools",
     title: "AI 工具集",
