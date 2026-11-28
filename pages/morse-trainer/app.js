@@ -281,29 +281,75 @@
         class: "led-bloom"
       });
 
-      // Gold SMD solder pad housing
-      const padOuter = createSvgEl("rect", {
-        x: -7.5,
-        y: -5.5,
-        width: 15,
-        height: 11,
-        rx: 2.5,
-        fill: "#171a22",
-        stroke: "url(#gold-pad)",
-        "stroke-width": 1.6,
-        class: "led-pad-outer"
-      });
+      const isDit = node.code.endsWith(".");
+      const parentNode = NODES[node.parent];
+      const isVerticalDash = !isDit && parentNode && parentNode.x === node.x;
 
-      // LED lens core
-      const core = createSvgEl("rect", {
-        x: -4.2,
-        y: -3.2,
-        width: 8.4,
-        height: 6.4,
-        rx: 1.5,
-        fill: "#2b303c",
-        class: "led-core"
-      });
+      // Gold SMD solder pad housing & LED lens core
+      // DIT (.) = Circle, DAH (-) = Rectangle (horizontal or vertical following PCB trace)
+      let padOuter;
+      let core;
+
+      if (isDit) {
+        padOuter = createSvgEl("circle", {
+          cx: 0,
+          cy: 0,
+          r: 6.8,
+          fill: "#171a22",
+          stroke: "url(#gold-pad)",
+          "stroke-width": 1.6,
+          class: "led-pad-outer"
+        });
+        core = createSvgEl("circle", {
+          cx: 0,
+          cy: 0,
+          r: 4.1,
+          fill: "#2b303c",
+          class: "led-core"
+        });
+      } else if (isVerticalDash) {
+        padOuter = createSvgEl("rect", {
+          x: -5.2,
+          y: -8.5,
+          width: 10.4,
+          height: 17,
+          rx: 2.4,
+          fill: "#171a22",
+          stroke: "url(#gold-pad)",
+          "stroke-width": 1.6,
+          class: "led-pad-outer"
+        });
+        core = createSvgEl("rect", {
+          x: -2.8,
+          y: -5.2,
+          width: 5.6,
+          height: 10.4,
+          rx: 1.4,
+          fill: "#2b303c",
+          class: "led-core"
+        });
+      } else {
+        padOuter = createSvgEl("rect", {
+          x: -8.5,
+          y: -5.2,
+          width: 17,
+          height: 10.4,
+          rx: 2.4,
+          fill: "#171a22",
+          stroke: "url(#gold-pad)",
+          "stroke-width": 1.6,
+          class: "led-pad-outer"
+        });
+        core = createSvgEl("rect", {
+          x: -5.2,
+          y: -2.8,
+          width: 10.4,
+          height: 5.6,
+          rx: 1.4,
+          fill: "#2b303c",
+          class: "led-core"
+        });
+      }
 
       // Silkscreen Letter label
       const label = createSvgEl("text", {
