@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轉盤電話與人工總機交換台 — Rotary Dial &amp; Switchboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="brand-badge">
+        <span class="brand-engraving">WESTERN CENTRAL • MODEL 500 &amp; 555 PBX</span>
+        <h1>轉盤電話與人工總機交換台</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" title="切換音效開關">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="muteBtnText">🔊 音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="功能切換">
+    <button id="tabDialBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelDial" type="button">
+      ☎️ 實體轉盤電話（Pulse / DTMF）
+    </button>
+    <button id="tabSwitchBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelSwitch" type="button">
+      🔌 限時人工接線生（總機挑戰）
+    </button>
+    <button id="tabGuideBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelGuide" type="button">
+      📖 撥號原理與操作教學
+    </button>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- ==================== TAB 1: ROTARY DIAL & PULSE VS DTMF ==================== -->
+    <section id="panelDial" class="tab-panel active" role="tabpanel" aria-labelledby="tabDialBtn">
+      <div class="dial-grid">
+        <!-- Left: Bakelite Rotary Telephone Unit -->
+        <div class="hardware-card bakelite-unit">
+          <div class="card-header">
+            <div class="brass-plate">
+              <span class="plate-title">BELL SYSTEM • ROTARY DIAL 500-D</span>
+            </div>
+            <div class="mode-switch" role="group" aria-label="撥號訊號模式">
+              <button id="modePulseBtn" class="seg-btn active" type="button">脈衝 PULSE</button>
+              <button id="modeDtmfBtn" class="seg-btn" type="button">雙音多頻 DTMF</button>
+            </div>
+          </div>
+
+          <!-- Handset Hook Bar -->
+          <div class="hook-bar">
+            <button id="hookBtn" class="hook-toggle" type="button" aria-pressed="false">
+              <span id="hookLamp" class="lamp amber"></span>
+              <span id="hookStatusText">拿起聽筒（OFF-HOOK）</span>
+            </button>
+            <span id="lineStatusBadge" class="line-badge on-hook">掛機 ON-HOOK • 48V 待機</span>
+          </div>
+
+          <!-- Rotary Dial SVG -->
+          <div class="dial-stage">
+            <svg id="dialSvg" class="rotary-svg" viewBox="0 0 360 360" role="application" aria-label="互動式實體轉盤電話">
+              <defs>
+                <radialGradient id="bakeliteGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#3a332e" />
+                  <stop offset="55%" stop-color="#1c1816" />
+                  <stop offset="100%" stop-color="#0d0b0a" />
+                </radialGradient>
+                <linearGradient id="brassRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f2d48a" />
+                  <stop offset="35%" stop-color="#c4943b" />
+                  <stop offset="70%" stop-color="#7c591c" />
+                  <stop offset="100%" stop-color="#e5c170" />
+                </linearGradient>
+                <linearGradient id="brassStopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fae2a2" />
+                  <stop offset="45%" stop-color="#cca046" />
+                  <stop offset="100%" stop-color="#6c4b14" />
+                </linearGradient>
+                <radialGradient id="dialPlateGrad" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#f5ecd6" />
+                  <stop offset="78%" stop-color="#e3d3b1" />
+                  <stop offset="100%" stop-color="#c2ae84" />
+                </radialGradient>
+                <radialGradient id="acrylicWheelGrad" cx="30%" cy="25%" r="75%">
+                  <stop offset="0%" stop-color="rgba(255,250,240,0.34)" />
+                  <stop offset="45%" stop-color="rgba(35,30,27,0.72)" />
+                  <stop offset="100%" stop-color="rgba(12,10,9,0.88)" />
+                </radialGradient>
+                <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.55" />
+                </filter>
+                <filter id="innerShadow">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.7" />
+                </filter>
+              </defs>
+
+              <!-- Outer Bakelite Housing -->
+              <circle cx="180" cy="180" r="172" fill="url(#bakeliteGrad)" stroke="#4c4138" stroke-width="2" />
+              <!-- Brass Bezel Ring -->
+              <circle cx="180" cy="180" r="158" fill="none" stroke="url(#brassRingGrad)" stroke-width="10" filter="url(#dropShadow)" />
+              <circle cx="180" cy="180" r="151" fill="#171412" />
+
+              <!-- Fixed Vintage Cream Number Plate -->
+              <circle cx="180" cy="180" r="147" fill="url(#dialPlateGrad)" />
+              <circle cx="180" cy="180" r="95" fill="none" stroke="#b9a37a" stroke-width="1.5" stroke-dasharray="3 3" />
+
+              <!-- Fixed Numbers & Letters rendered by JS -->
+              <g id="dialNumbersGroup"></g>
+
+              <!-- Rotating Finger Wheel -->
+              <g id="dialRotorGroup" class="dial-rotor">
+                <!-- Finger Wheel Plate with holes cut via mask -->
+                <g id="dialHolesGroup"></g>
+              </g>
+
+              <!-- Fixed Center Number Card -->
+              <circle cx="180" cy="180" r="62" fill="url(#brassRingGrad)" filter="url(#dropShadow)" />
+              <circle cx="180" cy="180" r="56" fill="#f6efe0" stroke="#8b6b32" stroke-width="1.5" />
+              <circle cx="180" cy="180" r="51" fill="none" stroke="#c8b38a" stroke-width="1" />
+              <text x="180" y="156" text-anchor="middle" class="center-card-small">TAIPEI CENTRAL</text>
+              <text x="180" y="177" text-anchor="middle" class="center-card-main">555-1958</text>
+              <line x1="143" y1="186" x2="217" y2="186" stroke="#b79f72" stroke-width="1" />
+              <text x="180" y="201" text-anchor="middle" class="center-card-sub">117報時 • 119測試</text>
+              <text x="180" y="214" text-anchor="middle" class="center-card-sub">888留言 • 0 總機</text>
+
+              <!-- Fixed Brass Finger Stop at ~4:20 o'clock (+42 deg) -->
+              <g class="finger-stop" filter="url(#dropShadow)">
+                <path d="M 326 246 L 266 250 C 257 250 253 243 257 236 L 266 223 C 272 216 282 215 292 221 L 332 234 Z" fill="url(#brassStopGrad)" stroke="#5c3e10" stroke-width="1.5" />
+                <circle cx="318" cy="240" r="5" fill="#7c591c" stroke="#f2d48a" stroke-width="1.2" />
+              </g>
+            </svg>
+            <p id="dialHintText" class="dial-hint">
+              💡 <strong>拖曳</strong>任一數字孔順時針碰觸黃銅檔片後放開，或直接<strong>點擊數字孔</strong> / 按鍵盤 <code>0–9</code> 撥號
+            </p>
+          </div>
+
+          <!-- Number Readout & Action Controls -->
+          <div class="dial-readout-panel">
+            <div class="readout-row">
+              <div class="readout-box">
+                <span class="readout-label">已撥號碼 DIALED NUMBER</span>
+                <div id="dialedDisplay" class="dialed-digits" aria-live="polite">---</div>
+              </div>
+              <div class="readout-actions">
+                <button id="redialBtn" class="mini-btn" type="button" title="重撥上組號碼">↺ 重撥</button>
+                <button id="clearNumBtn" class="mini-btn" type="button" title="清除號碼">✕ 清除</button>
+                <button id="hangupBtn" class="mini-btn danger" type="button" title="掛斷聽筒">☎ 掛斷</button>
+              </div>
+            </div>
+            <div id="callResultBox" class="call-result-box" aria-live="polite">
+              拿起聽筒可聽見標準撥號音（350 Hz + 440 Hz），試著撥打下方彩蛋號碼！
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Oscilloscope, DTMF Matrix & Secret Directory -->
+        <div class="telemetry-column">
+          <!-- Oscilloscope / Pulse Monitor -->
+          <div class="hardware-card scope-card">
+            <div class="card-header">
+              <div class="brass-plate small">
+                <span class="plate-title">LINE TELEMETRY • OSCILLOSCOPE</span>
+              </div>
+              <span id="scopeModeLabel" class="scope-tag">PULSE 10 PPS 脈衝波</span>
+            </div>
+
+            <div class="scope-bezel">
+              <canvas id="pulseScopeCanvas" width="520" height="170" aria-label="電話線路即時波形示波器"></canvas>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="tele-item">
+                <span id="pulseLed" class="lamp emerald"></span>
+                <div>
+                  <div class="tele-label">迴路脈衝指示</div>
+                  <div id="pulseCountDisplay" class="tele-val">待機 0 次脈衝</div>
+                </div>
+              </div>
+              <div class="tele-item">
+                <div>
+                  <div class="tele-label">當前線路訊號 / 頻率</div>
+                  <div id="freqReadout" class="tele-val mono">48V DC OPEN</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DTMF Matrix Panel -->
+          <div class="hardware-card dtmf-card">
+            <div class="card-header">
+              <div class="brass-plate small">
+                <span class="plate-title">DTMF DUAL-TONE MATRIX</span>
+              </div>
+              <span id="dtmfOverlayNotice" class="scope-tag dim">點擊按鍵立即試聽雙音頻</span>
+            </div>
+
+            <div class="dtmf-wrap">
+              <div class="dtmf-col-headers">
+                <span class="corner-unit">Hz</span>
+                <span class="freq-hdr" data-col-freq="1209">1209</span>
+                <span class="freq-hdr" data-col-freq="1336">1336</span>
+                <span class="freq-hdr" data-col-freq="1477">1477</span>
+              </div>
+              <div id="dtmfMatrix" class="dtmf-grid">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Vintage Directory / Easter Eggs -->
+          <div class="hardware-card directory-card">
+            <div class="card-header">
+              <div class="brass-plate small">
+                <span class="plate-title">1958 特殊號碼簿 • DIRECTORY</span>
+              </div>
+            </div>
+            <div class="dir-grid">
+              <button class="dir-chip" type="button" data-dial="117">
+                <strong>117</strong><span>中原標準報時台</span>
+              </button>
+              <button class="dir-chip" type="button" data-dial="119">
+                <strong>119</strong><span>機房測試音專線</span>
+              </button>
+              <button class="dir-chip" type="button" data-dial="888">
+                <strong>888</strong><span>1958 神秘語音留言</span>
+              </button>
+              <button class="dir-chip" type="button" data-dial="104">
+                <strong>104</strong><span>人工查號台指南</span>
+              </button>
+              <button class="dir-chip" type="button" data-dial="0">
+                <strong>0</strong><span>呼叫總機接線生</span>
+              </button>
+              <button class="dir-chip" type="button" data-dial="555">
+                <strong>555</strong><span>測試空號 / 忙線音</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MANUAL SWITCHBOARD MINI-GAME ==================== -->
+    <section id="panelSwitch" class="tab-panel" role="tabpanel" aria-labelledby="tabSwitchBtn">
+      <div class="switchboard-cabinet">
+        <div class="sb-top-hud">
+          <div class="brass-plate">
+            <span class="plate-title">MANUAL CORD SWITCHBOARD • 60s SHIFT</span>
+          </div>
+          <div class="sb-stats">
+            <div class="stat-box">
+              <span class="stat-label">剩餘時間</span>
+              <span id="sbTimer" class="stat-val timer">60s</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">得分</span>
+              <span id="sbScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">連擊</span>
+              <span id="sbCombo" class="stat-val combo">x1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">已轉接</span>
+              <span id="sbCompleted" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">漏接</span>
+              <span id="sbMissed" class="stat-val missed">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">最高分</span>
+              <span id="sbBest" class="stat-val best">0</span>
+            </div>
+          </div>
+          <div class="sb-controls">
+            <button id="shiftStartBtn" class="primary-btn" type="button">▶ 開始 60 秒值班</button>
+            <button id="shiftResetBtn" class="mini-btn" type="button">↺ 重置</button>
+          </div>
+        </div>
+
+        <div id="sbInstruction" class="sb-banner">
+          點擊閃爍紅燈的<strong>來電插孔（A–D）</strong>，再點擊指定的<strong>目標單位插孔（1–4）</strong>插上跳線！通話結束亮<strong>綠燈</strong>時，記得再點一下<strong>拔線清場</strong>賺取加分！
+        </div>
+
+        <div id="switchboardStage" class="sb-stage">
+          <!-- Incoming Caller Row (A-D) -->
+          <div class="sb-section-label">▲ 進線來電座 INCOMING CALLER JACKS (A – D)</div>
+          <div id="callerSlots" class="jack-row caller-row">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- Cord Gap / Routing Bay -->
+          <div class="sb-routing-gap">
+            <span class="routing-watermark">PLUGBOARD PATCH BAY • 拖曳或依序點擊插孔接線</span>
+          </div>
+
+          <!-- Destination Row (1-4) -->
+          <div class="sb-section-label">▼ 轉接分機座 DESTINATION EXTENSION JACKS (1 – 4)</div>
+          <div id="destSlots" class="jack-row dest-row">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- SVG Patch Cord Layer -->
+          <svg id="cordSvg" class="cord-svg" aria-hidden="true"></svg>
+
+          <!-- Start / End Shift Overlay -->
+          <div id="sbOverlay" class="sb-overlay">
+            <div class="sb-modal">
+              <div class="brass-plate small">
+                <span class="plate-title">TAIPEI CENTRAL EXCHANGE • 1958</span>
+              </div>
+              <h2 id="sbOverlayTitle">歡迎來到人工總機交換台</h2>
+              <p id="sbOverlayBody">
+                你將擔任 60 秒高峰時段的值班接線生！<br />
+                1. 來電響鈴（紅燈閃爍）時，將對應來電 <strong>A–D</strong> 接至請求的單位 <strong>1–4</strong>。<br />
+                2. 通話完成亮起<strong>綠燈</strong>時，點擊任一端<strong>拔除跳線</strong>即可清空線路並獲得清場加分！<br />
+                3. 連續正確轉接可累積最高 <strong>×5 倍連擊加分</strong>，小心急件來電！
+              </p>
+              <button id="sbOverlayBtn" class="primary-btn large" type="button">▶ 戴上耳機，開始值班！</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRINCIPLE GUIDE ==================== -->
+    <section id="panelGuide" class="tab-panel" role="tabpanel" aria-labelledby="tabGuideBtn">
+      <div class="guide-grid">
+        <article class="hardware-card guide-card">
+          <div class="brass-plate small"><span class="plate-title">01 • PULSE DIALING 脈衝撥號</span></div>
+          <h2>為什麼轉盤撥「0」要等最久？</h2>
+          <p>
+            傳統轉盤電話內部沒有晶片，只靠一組機械開關與離心調速器！當你把手指伸進數字孔轉到黃銅檔片再放開，發條會以每秒 <strong>10 次（10 PPS）</strong> 的穩定速度回彈，每經過一格就「切斷再接通」一次 48V 電話迴路電流。
+          </p>
+          <ul>
+            <li>撥 <strong>1</strong> → 斷開迴路 <strong>1 次</strong>（約 0.1 秒）</li>
+            <li>撥 <strong>5</strong> → 斷開迴路 <strong>5 次</strong>（約 0.5 秒）</li>
+            <li>撥 <strong>0</strong> → 因為 0 次無法代表訊號，所以編碼為 <strong>10 次脈衝</strong>（約 1.0 秒）！</li>
+          </ul>
+          <p class="guide-note">
+            在機房裡，這些「喀答、喀答」的電流脈衝會直接驅動<strong>史特勞傑（Strowger）步進電磁繼電器</strong>，一格一格把你的線路爬升並旋轉到對方的電話接點上。
+          </p>
+          <button id="guideDemoPulse" class="primary-btn" type="button">▶ 立即在轉盤示波器看「0」的 10 次脈衝</button>
+        </article>
+
+        <article class="hardware-card guide-card">
+          <div class="brass-plate small"><span class="plate-title">02 • DTMF 雙音多頻</span></div>
+          <h2>為什麼按鍵電話的聲音聽起來像和弦？</h2>
+          <p>
+            1963 年貝爾實驗室推出 <strong>DTMF（Dual-Tone Multi-Frequency）</strong> 雙音多頻技術，每個按鍵同時發出「1 個低頻列音 + 1 個高頻行音」的純弦波組合：
+          </p>
+          <ul>
+            <li>列頻率（低頻群）：<code>697 / 770 / 852 / 941 Hz</code></li>
+            <li>行頻率（高頻群）：<code>1209 / 1336 / 1477 Hz</code></li>
+            <li>例如按 <strong>5</strong> ＝ <code>770 Hz + 1336 Hz</code> 同時疊加，只需 0.08 秒就能完成辨識，比轉盤快上 10 倍！</li>
+          </ul>
+          <p class="guide-note">
+            這些看似怪異的頻率數字其實經過嚴密數學挑選：彼此之間<strong>不存在整數倍諧波關係</strong>，能大幅避免人類講話或環境噪音誤觸撥號！
+          </p>
+          <button id="guideDemoDtmf" class="primary-btn" type="button">▶ 切換至 DTMF 模式並聽 1-1-7 和弦</button>
+        </article>
+
+        <article class="hardware-card guide-card">
+          <div class="brass-plate small"><span class="plate-title">03 • MANUAL SWITCHBOARD 人工總機</span></div>
+          <h2>「總機小姐，請幫我接氣象局！」</h2>
+          <p>
+            在自動交換機普及之前，每一戶電話線都直接拉到當地電信局的<strong>人工插線交換台（Switchboard）</strong>。
+          </p>
+          <ul>
+            <li>用戶拿起聽筒時，交換台對應插孔上方的<strong>鎢絲訊號燈</strong>就會亮起並響鈴。</li>
+            <li>接線生插上應答塞繩問明對象後，再用另一端的<strong>黃銅插頭（1/4 吋 TRS 接頭的始祖！）</strong>插進目標分機座，完成實體銅線導通。</li>
+            <li>通話結束後，監督燈會變色提示接線生<strong>拔線清場</strong>，將線路歸還給下一位來電者。</li>
+          </ul>
+          <button id="guideDemoSwitch" class="primary-btn" type="button">▶ 前往人工總機交換台值班挑戰</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    純靜態離線模擬 • Web Audio API 即時合成 350+440 Hz 撥號音、10 PPS 機械脈衝、DTMF 雙音矩陣與電鈴聲
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

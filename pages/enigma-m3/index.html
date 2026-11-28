@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恩尼格瑪密碼機 M3 — Enigma Machine M3</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="brand-title">
+        <span class="brand-badge">WWII · 1940</span>
+        <h1>恩尼格瑪密碼機 M3 <span class="brand-sub">Enigma Machine M3</span></h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="btn-mute" class="icon-btn" type="button" aria-pressed="false" title="切換機械音效">
+        <span id="mute-icon" aria-hidden="true">🔊</span>
+        <span id="mute-label">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左側：實體恩尼格瑪機台 -->
+    <section class="machine-column" aria-label="恩尼格瑪 M3 實體機台">
+      <div class="oak-case">
+        <div class="oak-latch oak-latch-left" aria-hidden="true"></div>
+        <div class="oak-latch oak-latch-right" aria-hidden="true"></div>
+
+        <div class="iron-chassis">
+          <!-- 機台頂部銘牌與轉子槽 -->
+          <div class="chassis-header">
+            <div class="screw" aria-hidden="true"></div>
+            <div class="nameplate">
+              <span class="nameplate-main">ENIGMA</span>
+              <span class="nameplate-sub">M3 · WEHRMACHT · UKW-B</span>
+            </div>
+            <div class="screw" aria-hidden="true"></div>
+          </div>
+
+          <!-- 轉子區 -->
+          <div class="rotor-deck" aria-label="機械轉子區">
+            <div class="reflector-housing" title="反射器 UKW-B (固定接線)">
+              <div class="housing-label">REFLECTOR</div>
+              <div class="reflector-badge">UKW-B</div>
+              <div class="reflector-sub">反射器</div>
+            </div>
+
+            <div class="rotors-container">
+              <!-- 左轉子 (0) -->
+              <div class="rotor-slot" data-slot="0">
+                <div class="rotor-meta">
+                  <span class="slot-title">左轉子 (L)</span>
+                  <span id="notch-ind-0" class="notch-dot" title="進位缺口指示">缺口</span>
+                </div>
+                <div class="rotor-drum-assembly">
+                  <div class="rotor-window-frame">
+                    <div id="rotor-prev-0" class="window-char window-adj">Z</div>
+                    <div id="rotor-win-0" class="window-char window-curr" aria-live="polite">A</div>
+                    <div id="rotor-next-0" class="window-char window-adj">B</div>
+                  </div>
+                  <div class="knurled-wheel">
+                    <button id="rotor-up-0" class="wheel-btn" type="button" aria-label="左轉子向上轉動">▲</button>
+                    <div class="wheel-grip" aria-hidden="true"></div>
+                    <button id="rotor-dn-0" class="wheel-btn" type="button" aria-label="左轉子向下轉動">▼</button>
+                  </div>
+                </div>
+                <div class="rotor-controls">
+                  <label class="mini-field">
+                    <span>轉子</span>
+                    <select id="rotor-sel-0" aria-label="選擇左轉子編號">
+                      <option value="I" selected>I</option>
+                      <option value="II">II</option>
+                      <option value="III">III</option>
+                      <option value="IV">IV</option>
+                      <option value="V">V</option>
+                    </select>
+                  </label>
+                  <label class="mini-field">
+                    <span>環位</span>
+                    <select id="ring-sel-0" aria-label="選擇左轉子環設定"></select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 中轉子 (1) -->
+              <div class="rotor-slot" data-slot="1">
+                <div class="rotor-meta">
+                  <span class="slot-title">中轉子 (M)</span>
+                  <span id="notch-ind-1" class="notch-dot" title="進位缺口指示">缺口</span>
+                </div>
+                <div class="rotor-drum-assembly">
+                  <div class="rotor-window-frame">
+                    <div id="rotor-prev-1" class="window-char window-adj">Z</div>
+                    <div id="rotor-win-1" class="window-char window-curr" aria-live="polite">A</div>
+                    <div id="rotor-next-1" class="window-char window-adj">B</div>
+                  </div>
+                  <div class="knurled-wheel">
+                    <button id="rotor-up-1" class="wheel-btn" type="button" aria-label="中轉子向上轉動">▲</button>
+                    <div class="wheel-grip" aria-hidden="true"></div>
+                    <button id="rotor-dn-1" class="wheel-btn" type="button" aria-label="中轉子向下轉動">▼</button>
+                  </div>
+                </div>
+                <div class="rotor-controls">
+                  <label class="mini-field">
+                    <span>轉子</span>
+                    <select id="rotor-sel-1" aria-label="選擇中轉子編號">
+                      <option value="I">I</option>
+                      <option value="II" selected>II</option>
+                      <option value="III">III</option>
+                      <option value="IV">IV</option>
+                      <option value="V">V</option>
+                    </select>
+                  </label>
+                  <label class="mini-field">
+                    <span>環位</span>
+                    <select id="ring-sel-1" aria-label="選擇中轉子環設定"></select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 右轉子 (2) -->
+              <div class="rotor-slot" data-slot="2">
+                <div class="rotor-meta">
+                  <span class="slot-title">右轉子 (R)</span>
+                  <span id="notch-ind-2" class="notch-dot" title="進位缺口指示">缺口</span>
+                </div>
+                <div class="rotor-drum-assembly">
+                  <div class="rotor-window-frame">
+                    <div id="rotor-prev-2" class="window-char window-adj">Z</div>
+                    <div id="rotor-win-2" class="window-char window-curr" aria-live="polite">A</div>
+                    <div id="rotor-next-2" class="window-char window-adj">B</div>
+                  </div>
+                  <div class="knurled-wheel">
+                    <button id="rotor-up-2" class="wheel-btn" type="button" aria-label="右轉子向上轉動">▲</button>
+                    <div class="wheel-grip" aria-hidden="true"></div>
+                    <button id="rotor-dn-2" class="wheel-btn" type="button" aria-label="右轉子向下轉動">▼</button>
+                  </div>
+                </div>
+                <div class="rotor-controls">
+                  <label class="mini-field">
+                    <span>轉子</span>
+                    <select id="rotor-sel-2" aria-label="選擇右轉子編號">
+                      <option value="I">I</option>
+                      <option value="II">II</option>
+                      <option value="III" selected>III</option>
+                      <option value="IV">IV</option>
+                      <option value="V">V</option>
+                    </select>
+                  </label>
+                  <label class="mini-field">
+                    <span>環位</span>
+                    <select id="ring-sel-2" aria-label="選擇右轉子環設定"></select>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 初始位置控制條 -->
+          <div class="rotor-status-bar">
+            <div class="status-pill">
+              起始密鑰位 (Grundstellung)：<strong id="initial-pos-display">A - A - A</strong>
+            </div>
+            <div class="status-actions">
+              <button id="btn-set-initial" class="small-metal-btn" type="button" title="將目前轉子位置設為起始點">設為起始位</button>
+              <button id="btn-reset-rotors" class="small-metal-btn" type="button" title="將轉子歸回起始位置">歸回起始位</button>
+            </div>
+          </div>
+
+          <!-- 鎢絲燈泡顯示板 (Lampboard) -->
+          <div class="panel-section">
+            <div class="panel-divider">
+              <span>GLÜHLAMPENFELD · 鎢絲燈泡面板</span>
+              <span id="last-lamp-readout" class="lamp-readout">待機中</span>
+            </div>
+            <div id="lampboard" class="qwertz-grid lampboard" aria-label="加密輸出燈泡板"></div>
+          </div>
+
+          <!-- 機械鍵盤 (Keyboard) -->
+          <div class="panel-section">
+            <div class="panel-divider">
+              <span>TASTATUR · 機械鍵盤（可直接敲擊實體鍵盤 A–Z）</span>
+              <span id="double-step-badge" class="ds-badge" hidden>⚡ 觸發雙步進</span>
+            </div>
+            <div id="keyboard" class="qwertz-grid keyboard" aria-label="恩尼格瑪 QWERTZ 機械鍵盤"></div>
+          </div>
+
+          <!-- 插線板 (Steckerbrett) -->
+          <div class="panel-section plugboard-section">
+            <div class="panel-divider">
+              <span>STECKERBRETT · 前置插線板（點選兩個字母連線）</span>
+              <div class="plug-header-right">
+                <span id="plug-count" class="plug-counter">0 / 10 組</span>
+                <button id="btn-clear-plugs" class="small-metal-btn danger" type="button">清除插線</button>
+              </div>
+            </div>
+            <div class="plugboard-stage" id="plugboard-stage">
+              <svg id="plug-svg" class="plug-svg" aria-hidden="true"></svg>
+              <div id="plugboard" class="qwertz-grid plugboard" aria-label="插線板雙孔插座"></div>
+            </div>
+            <div id="plug-pairs-list" class="plug-pairs-list" aria-live="polite">
+              <span class="plug-empty-hint">尚未插入任何跳線（點選任一插座開始配對）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：訊號路徑、紙帶電報、教學與破譯挑戰 -->
+    <aside class="console-column">
+      <!-- 即時訊號路徑追蹤 -->
+      <section class="console-card signal-card" aria-label="即時電氣訊號路徑">
+        <div class="card-header">
+          <h2>⚡ 即時電流加密路徑</h2>
+          <span id="signal-summary" class="signal-summary">按下任意鍵檢視完整迴路</span>
+        </div>
+        <div id="signal-path-nodes" class="signal-flow" aria-live="polite">
+          <div class="signal-placeholder">
+            恩尼格瑪機的電流從鍵盤出發，經插線板與三組轉子到達反射器 UKW-B，再折返穿過轉子與插線板點亮燈泡。請按下任一字母鍵觀察即時訊號流向！
+          </div>
+        </div>
+      </section>
+
+      <!-- 軍用紙帶輸出 -->
+      <section class="console-card tape-card" aria-label="紙帶電報輸出">
+        <div class="card-header">
+          <h2>📜 電報紙帶記錄（五字軍用分組）</h2>
+          <span id="char-count" class="char-counter">0 字元</span>
+        </div>
+        <div class="paper-tape-box">
+          <div class="tape-row">
+            <span class="tape-label">明文 IN</span>
+            <div id="tape-plain" class="tape-stream" aria-label="輸入明文"></div>
+          </div>
+          <div class="tape-row">
+            <span class="tape-label cipher">密文 OUT</span>
+            <div id="tape-cipher" class="tape-stream cipher" aria-label="輸出密文"></div>
+          </div>
+        </div>
+        <div class="tape-actions">
+          <button id="btn-reciprocity" class="action-btn primary" type="button">🔁 對稱解密測試</button>
+          <button id="btn-copy-cipher" class="action-btn" type="button">📋 複製密文</button>
+          <button id="btn-clear-tape" class="action-btn" type="button">🗑️ 清除紙帶</button>
+        </div>
+        <div id="tape-feedback" class="feedback-line" aria-live="polite"></div>
+      </section>
+
+      <!-- 功能分頁：操作教學 / 密電破譯挑戰 -->
+      <section class="console-card tabs-card">
+        <div class="tab-bar" role="tablist">
+          <button id="tab-btn-guide" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panel-guide">
+            📖 操作教學與原理
+          </button>
+          <button id="tab-btn-missions" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-missions">
+            🎯 密電破譯挑戰 <span id="mission-progress-badge" class="badge-pill">0/4</span>
+          </button>
+        </div>
+
+        <!-- 分頁 1：操作教學 -->
+        <div id="panel-guide" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-guide">
+          <div class="guide-checklist">
+            <h3>🛠️ 動手體驗任務</h3>
+            <ul>
+              <li id="step-check-1" class="check-item"><span class="check-box">○</span> 調整轉子位置或於插線板連接一組跳線</li>
+              <li id="step-check-2" class="check-item"><span class="check-box">○</span> 按下鍵盤加密至少 5 個字母，觀察鎢絲燈與電流路徑</li>
+              <li id="step-check-3" class="check-item"><span class="check-box">○</span> 按下「對稱解密測試」驗證密文還原回明文</li>
+            </ul>
+          </div>
+
+          <div class="preset-box">
+            <h3>⚡ 快速範例組態</h3>
+            <div class="preset-buttons">
+              <button id="btn-preset-basic" class="preset-btn" type="button">標準測試 (I-II-III · AAA)</button>
+              <button id="btn-preset-double" class="preset-btn" type="button">雙步進示範 (A-D-U)</button>
+              <button id="btn-preset-random" class="preset-btn" type="button">隨機每日密鑰</button>
+            </div>
+          </div>
+
+          <div class="edu-block">
+            <h3>1. 轉子步進與「雙步進」機械現象</h3>
+            <p>
+              每次按下按鍵，<strong>右轉子會在通電前先轉動 1 格</strong>。當右轉子經過其進位缺口（I:Q、II:E、III:V、IV:J、V:Z）時，會帶動中轉子前進。
+              而德軍恩尼格瑪機有一個著名的機械特性——<strong>雙步進（Double-Stepping）</strong>：當<strong>中轉子自己正位於缺口上</strong>時，下一次按鍵除了推動左轉子外，中轉子本身也會再次前進一格！
+              點擊上方「雙步進示範 (A-D-U)」後連按三鍵，就能親眼看見 <code>ADV → AEW → BFX</code> 的經典跳躍。
+            </p>
+          </div>
+
+          <div class="edu-block">
+            <h3>2. 反射器 UKW-B 與致命的對稱弱點</h3>
+            <p>
+              電流穿過三個轉子後，經由反射器 <strong>UKW-B</strong> 折返並沿原路逆向回傳。這讓加密與解密使用<strong>完全相同的機器設定</strong>（只要起始轉子位置一致，把密文重新輸入就會還原成明文）。
+              然而，反射器也導致一個致命缺陷：<strong>任何字母永遠不可能被加密成它自己</strong>（例如按 A 絕對不會亮 A）。二戰期間艾倫・圖靈於布萊切利園設計的 Bombe 破譯機，正是利用這個特性大幅排除錯誤密鑰！
+            </p>
+          </div>
+
+          <div class="edu-block">
+            <h3>3. 插線板（Steckerbrett）的組合威力</h3>
+            <p>
+              軍用型 M3 在鍵盤與轉子之間加入插線板，通常插入 10 條跳線互換 20 個字母，將可能的密鑰總數從百萬級暴增至約 <strong>1.58 × 10²⁰</strong> 種組合。
+            </p>
+          </div>
+        </div>
+
+        <!-- 分頁 2：密電破譯挑戰 -->
+        <div id="panel-missions" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-missions" hidden>
+          <div class="mission-selector" id="mission-selector"></div>
+
+          <div id="mission-card" class="mission-detail">
+            <div class="mission-top">
+              <span id="mission-code" class="mission-tag">INTERCEPT #01</span>
+              <span id="mission-status" class="mission-status">待破譯</span>
+            </div>
+            <h3 id="mission-title">載入中...</h3>
+            <p id="mission-brief" class="mission-brief"></p>
+
+            <div class="daily-key-box">
+              <div class="daily-key-head">
+                <strong>🔑 截獲之當日密鑰表</strong>
+                <button id="btn-apply-mission-key" class="small-metal-btn" type="button">一鍵套用參數</button>
+              </div>
+              <div class="key-grid">
+                <div class="key-cell">
+                  <span class="k-lbl">轉子順序</span>
+                  <span id="mk-rotors" class="k-val">I - II - III</span>
+                  <span id="mk-rotors-ok" class="k-check">✗</span>
+                </div>
+                <div class="key-cell">
+                  <span class="k-lbl">環設定</span>
+                  <span id="mk-rings" class="k-val">A - A - A</span>
+                  <span id="mk-rings-ok" class="k-check">✗</span>
+                </div>
+                <div class="key-cell">
+                  <span class="k-lbl">起始位置</span>
+                  <span id="mk-pos" class="k-val">M - C - K</span>
+                  <span id="mk-pos-ok" class="k-check">✗</span>
+                </div>
+                <div class="key-cell">
+                  <span class="k-lbl">插線配對</span>
+                  <span id="mk-plugs" class="k-val">無</span>
+                  <span id="mk-plugs-ok" class="k-check">✗</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="intercept-box">
+              <div class="intercept-head">
+                <span>📡 截獲密電（設定好密鑰後，依序輸入下列密文即可還原）</span>
+                <button id="btn-auto-decode-mission" class="small-metal-btn" type="button">▶ 自動鍵入密電</button>
+              </div>
+              <div id="mission-cipher-display" class="intercept-cipher"></div>
+              <div class="intercept-progress">
+                <span>目前解碼結果：</span>
+                <strong id="mission-decoded-preview" class="decoded-preview">—</strong>
+              </div>
+            </div>
+
+            <div id="mission-success-banner" class="mission-success" hidden>
+              <div class="success-title">🏆 密電破譯成功！</div>
+              <div id="mission-translation" class="success-translation"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

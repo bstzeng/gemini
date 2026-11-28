@@ -1,0 +1,1011 @@
+:root {
+  --bg-space: #0b0e13;
+  --bg-card: #151a22;
+  --border-ui: rgba(164, 185, 208, 0.18);
+  --nasa-gray-hi: #737b84;
+  --nasa-gray-mid: #565d65;
+  --nasa-gray-lo: #3b4046;
+  --el-green: #2eff7b;
+  --el-green-dim: rgba(46, 255, 123, 0.14);
+  --el-glow: rgba(46, 255, 123, 0.65);
+  --lamp-amber: #ffbe3b;
+  --lamp-white: #f4f9ff;
+  --text-main: #e8eef5;
+  --text-muted: #93a1b2;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(46, 255, 123, 0.06), transparent 40%),
+    radial-gradient(circle at 82% 14%, rgba(92, 146, 214, 0.1), transparent 44%),
+    var(--bg-space);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 頂部導覽列 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: rgba(11, 14, 19, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-ui);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(46, 255, 123, 0.1);
+  border: 1px solid rgba(46, 255, 123, 0.35);
+  color: #84ffae;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.back-link:hover {
+  background: rgba(46, 255, 123, 0.2);
+  transform: translateX(-2px);
+}
+
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(58, 118, 194, 0.22);
+  border: 1px solid rgba(114, 173, 245, 0.45);
+  color: #a9d0ff;
+}
+
+.brand-title h1 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(164, 185, 208, 0.3);
+  background: linear-gradient(180deg, #242b35, #181d24);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--el-green);
+}
+
+.icon-btn.muted {
+  opacity: 0.72;
+  border-color: rgba(255, 118, 102, 0.45);
+  color: #ffada3;
+}
+
+/* 主要雙欄版面 */
+.workspace {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 18px 18px 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ================= 實體 1969 DSKY 機台 ================= */
+.dsky-unit {
+  position: relative;
+  border-radius: 16px;
+  padding: 20px 22px 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(160deg, var(--nasa-gray-hi) 0%, var(--nasa-gray-mid) 44%, var(--nasa-gray-lo) 100%);
+  border: 2px solid #8a929b;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -5px 12px rgba(0, 0, 0, 0.55),
+    0 22px 52px rgba(0, 0, 0, 0.72);
+}
+
+/* 四角六角螺栓 */
+.hex-bolt {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(145deg, #c6cdd4, #596068 65%, #2b3036);
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.hex-bolt::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2f34, #495057);
+}
+
+.hex-bolt.tl { top: 10px; left: 10px; }
+.hex-bolt.tr { top: 10px; right: 10px; }
+.hex-bolt.bl { bottom: 10px; left: 10px; }
+.hex-bolt.br { bottom: 10px; right: 10px; }
+
+.dsky-header-plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 14px 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #e4e9ee;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+}
+
+.dsky-serial {
+  color: #cfd6dd;
+  opacity: 0.85;
+}
+
+/* 上半部：警示燈 + EL 顯示屏 */
+.dsky-upper {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* 左側：14 顆警示燈 */
+.annunciator-panel {
+  border-radius: 10px;
+  padding: 10px;
+  background: linear-gradient(180deg, #1a1d20, #111316);
+  border: 2px solid #2b2f34;
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.annunciator-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(7, minmax(38px, 1fr));
+  gap: 7px;
+}
+
+.ann-lamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  padding: 4px 3px;
+  user-select: none;
+  border: 1.5px solid #2f343a;
+  background: linear-gradient(180deg, #272b30, #1b1e22);
+  color: rgba(185, 196, 206, 0.24);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+  transition: all 0.12s ease;
+}
+
+.ann-lamp.spare {
+  background: #141618;
+  border-color: #23262a;
+}
+
+.ann-lamp.white.lit {
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eaf3ff 65%, #c2d4e8 100%);
+  color: #0e1318;
+  border-color: #ffffff;
+  box-shadow:
+    0 0 12px 2px rgba(235, 245, 255, 0.82),
+    0 0 24px rgba(175, 212, 255, 0.45),
+    inset 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+.ann-lamp.amber.lit {
+  background: radial-gradient(circle at 50% 45%, #fff0a8 0%, var(--lamp-amber) 62%, #d98200 100%);
+  color: #211000;
+  border-color: #ffe285;
+  box-shadow:
+    0 0 14px 2px rgba(255, 186, 48, 0.88),
+    0 0 28px rgba(255, 152, 0, 0.5),
+    inset 0 0 6px rgba(255, 248, 200, 0.85);
+}
+
+.ann-lamp.blinking {
+  animation: lampBlink 0.48s steps(2, start) infinite;
+}
+
+@keyframes lampBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.22; }
+}
+
+/* 右側：電致發光顯示屏 (EL Display) */
+.el-display-bezel {
+  border-radius: 10px;
+  padding: 10px;
+  background: linear-gradient(180deg, #1b1e22, #0f1114);
+  border: 2px solid #2b2f34;
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.24);
+  display: flex;
+}
+
+.el-screen {
+  flex: 1;
+  border-radius: 7px;
+  padding: 12px 14px 10px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(46, 255, 123, 0.08), transparent 68%),
+    linear-gradient(180deg, #040d07 0%, #030905 100%);
+  border: 1px solid rgba(46, 255, 123, 0.25);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.el-top-row,
+.el-vn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.comp-acty-lamp {
+  height: 54px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: rgba(46, 255, 123, 0.22);
+  background: #07150c;
+  border: 1.5px solid rgba(46, 255, 123, 0.2);
+  transition: all 0.08s ease;
+}
+
+.comp-acty-lamp.lit {
+  background: radial-gradient(circle, #9bffbe 0%, var(--el-green) 65%, #11a849 100%);
+  color: #02210d;
+  border-color: #b7ffcf;
+  box-shadow: 0 0 18px var(--el-glow), 0 0 32px rgba(46, 255, 123, 0.35);
+}
+
+.el-pair-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px 5px;
+  border-radius: 5px;
+  background: rgba(46, 255, 123, 0.03);
+  border: 1px solid rgba(46, 255, 123, 0.14);
+}
+
+.el-label {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #071b0d;
+  background: var(--el-green);
+  border-radius: 3px;
+  padding: 1px 0;
+  margin-bottom: 3px;
+  box-shadow: 0 0 8px rgba(46, 255, 123, 0.45);
+}
+
+.el-digits {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--el-green);
+  text-shadow:
+    0 0 8px rgba(46, 255, 123, 0.85),
+    0 0 18px rgba(46, 255, 123, 0.45);
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  user-select: none;
+}
+
+.el-digits.two {
+  font-size: 1.95rem;
+  padding-left: 0.14em;
+}
+
+.el-digits.five {
+  font-size: 2.05rem;
+  letter-spacing: 0.16em;
+}
+
+.el-digits.flashing {
+  animation: elFlash 0.55s steps(2, start) infinite;
+}
+
+@keyframes elFlash {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.14; }
+}
+
+.el-divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--el-green), transparent);
+  opacity: 0.72;
+  box-shadow: 0 0 10px var(--el-glow);
+}
+
+.el-registers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.el-reg-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(46, 255, 123, 0.035);
+}
+
+.el-sign {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 700;
+  width: 24px;
+  text-align: center;
+  color: var(--el-green);
+  text-shadow: 0 0 10px rgba(46, 255, 123, 0.85);
+}
+
+.el-caption {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(46, 255, 123, 0.24);
+  font-size: 0.72rem;
+  color: #84f7ad;
+  text-align: center;
+  min-height: 24px;
+}
+
+/* ================= 19 鍵 NASA 機械鍵盤 ================= */
+.dsky-keypad-well {
+  margin-top: 16px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #272b30, #1a1d20);
+  border: 2px solid #2e3338;
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.dsky-keypad-grid {
+  display: grid;
+  grid-template-columns: 1fr 5fr 1fr;
+  gap: 9px;
+  align-items: center;
+}
+
+.keypad-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.keypad-center-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+}
+
+.dsky-key {
+  aspect-ratio: 1 / 1;
+  min-height: 54px;
+  border-radius: 7px;
+  border: 1.5px solid #3c4248;
+  background: linear-gradient(180deg, #2b2f35 0%, #15181c 65%, #0d0f12 100%);
+  color: #f3f7fb;
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow:
+    0 5px 0 #07080a,
+    0 7px 12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, border-color 0.14s ease;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.dsky-key.num-key,
+.dsky-key.sign-key {
+  font-size: 1.25rem;
+}
+
+.dsky-key:hover {
+  border-color: #9bb1c8;
+  background: linear-gradient(180deg, #353b42 0%, #1a1e23 70%, #111316 100%);
+}
+
+.dsky-key:active,
+.dsky-key.pressed {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #07080a,
+    0 2px 5px rgba(0, 0, 0, 0.75),
+    inset 0 2px 5px rgba(0, 0, 0, 0.85);
+  border-color: var(--el-green);
+  color: var(--el-green);
+}
+
+.dsky-key.hint-key {
+  border-color: var(--el-green);
+  box-shadow:
+    0 5px 0 #07080a,
+    0 0 14px rgba(46, 255, 123, 0.65),
+    inset 0 0 8px rgba(46, 255, 123, 0.25);
+}
+
+.dsky-footer-bar {
+  margin-top: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hw-action-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #2e343b, #1d2126);
+  color: #eef3f8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.hw-action-btn:hover {
+  border-color: var(--el-green);
+}
+
+.hw-action-btn.warn {
+  background: linear-gradient(180deg, #753714, #4f220a);
+  border-color: rgba(255, 190, 59, 0.65);
+  color: #ffe5a8;
+}
+
+.hw-action-btn.warn:hover {
+  background: linear-gradient(180deg, #8e4419, #632b0d);
+}
+
+/* ================= 右側控制台 ================= */
+.console-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.console-card {
+  background: linear-gradient(180deg, #171d26, #11161d);
+  border: 1px solid var(--border-ui);
+  border-radius: 14px;
+  padding: 15px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #d6e7fa;
+}
+
+.phase-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(46, 255, 123, 0.14);
+  border: 1px solid rgba(46, 255, 123, 0.42);
+  color: #7effac;
+}
+
+.phase-badge.alarm {
+  background: rgba(255, 168, 43, 0.22);
+  border-color: var(--lamp-amber);
+  color: #ffe094;
+}
+
+.lm-visual-stage {
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(46, 255, 123, 0.2);
+  background: #05080d;
+}
+
+.lm-visual-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.comms-box {
+  margin-top: 11px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(6, 10, 15, 0.72);
+  border: 1px solid rgba(164, 185, 208, 0.14);
+}
+
+.comms-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #8fb4de;
+  margin-bottom: 6px;
+}
+
+.agc-log {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+}
+
+.log-entry {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: #d5e0ec;
+}
+
+.log-entry.alarm {
+  color: #ffd06d;
+}
+
+.log-entry.success {
+  color: #7effac;
+}
+
+.log-time {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #6d8094;
+  flex-shrink: 0;
+}
+
+/* 分頁面板 */
+.tab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tab-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-ui);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+
+.tab-btn.active {
+  background: linear-gradient(180deg, rgba(46, 255, 123, 0.16), rgba(46, 255, 123, 0.06));
+  border-color: rgba(46, 255, 123, 0.55);
+  color: #9cffbf;
+}
+
+.badge-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(46, 255, 123, 0.2);
+  color: #7effac;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+/* 指令教學指南 */
+.edu-intro {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(164, 185, 208, 0.14);
+  border-radius: 10px;
+  padding: 11px 13px;
+  margin-bottom: 13px;
+}
+
+.edu-intro h3,
+.cheat-head h3 {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  color: #9cffbf;
+}
+
+.edu-intro p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #cdd8e4;
+  line-height: 1.62;
+}
+
+.edu-intro code,
+.kbd-hint code,
+.prompt-keys-row code {
+  font-family: var(--font-mono);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(46, 255, 123, 0.14);
+  color: #84ffae;
+}
+
+.cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cheat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(164, 185, 208, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.cheat-btn:hover {
+  border-color: var(--el-green);
+  background: rgba(46, 255, 123, 0.08);
+  transform: translateY(-1px);
+}
+
+.cmd-code {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--el-green);
+}
+
+.cmd-desc {
+  font-size: 0.76rem;
+  color: #bfd0e0;
+}
+
+.kbd-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+/* 阿波羅 11 號任務面板 */
+.mission-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mission-date {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  color: #8fb4de;
+}
+
+.mission-banner h3 {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  color: #f3f8ff;
+}
+
+.small-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(164, 185, 208, 0.34);
+  background: #212832;
+  color: #e6eef7;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.small-btn:hover {
+  border-color: var(--el-green);
+}
+
+.small-btn.primary {
+  background: linear-gradient(180deg, #1b7740, #12522c);
+  border-color: var(--el-green);
+  color: #ebfff1;
+}
+
+.mission-steps-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m-step-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.m-step-item.active {
+  border-color: rgba(46, 255, 123, 0.65);
+  background: rgba(46, 255, 123, 0.09);
+  color: #ffffff;
+}
+
+.m-step-item.done {
+  border-color: rgba(46, 255, 123, 0.3);
+  color: #82f5aa;
+}
+
+.m-step-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  opacity: 0.9;
+}
+
+.mission-prompt-card {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(10, 22, 16, 0.62);
+  border: 1px solid rgba(46, 255, 123, 0.36);
+}
+
+.prompt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  color: #9cffbf;
+  font-size: 0.88rem;
+}
+
+.prompt-desc {
+  margin: 0 0 8px;
+  font-size: 0.81rem;
+  color: #d6e4ed;
+  line-height: 1.55;
+}
+
+.prompt-keys-row {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.mission-complete {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(46, 255, 123, 0.14);
+  border: 1px solid var(--el-green);
+}
+
+.complete-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #9cffbf;
+  margin-bottom: 5px;
+}
+
+.complete-sub {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: #e3f9ec;
+}
+
+.complete-stats {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #ffd67a;
+}
+
+/* ================= 響應式設計 ================= */
+@media (max-width: 1120px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px 12px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .workspace {
+    padding: 12px 10px 26px;
+  }
+
+  .dsky-unit {
+    padding: 14px 12px;
+  }
+
+  .dsky-upper {
+    grid-template-columns: 1fr;
+  }
+
+  .annunciator-grid {
+    grid-template-rows: repeat(7, 32px);
+    gap: 5px;
+  }
+
+  .el-digits.two {
+    font-size: 1.65rem;
+  }
+
+  .el-digits.five {
+    font-size: 1.65rem;
+  }
+
+  .dsky-keypad-well {
+    padding: 10px 8px;
+  }
+
+  .dsky-keypad-grid {
+    gap: 5px;
+  }
+
+  .keypad-center-grid,
+  .keypad-side-col {
+    gap: 5px;
+  }
+
+  .dsky-key {
+    min-height: 44px;
+    font-size: 0.76rem;
+  }
+
+  .dsky-key.num-key,
+  .dsky-key.sign-key {
+    font-size: 1.05rem;
+  }
+
+  .cheat-grid {
+    grid-template-columns: 1fr;
+  }
+}

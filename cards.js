@@ -6,51 +6,139 @@
  * - title: 卡片標題
  * - description: 卡片簡短說明
  * - category: 分類名稱（上方篩選標籤會自動產生）
- * - icon: 圖示名稱（radio | sparkles | rocket | book | workflow | flask | bookmark | code）
+ * - icon: 圖示名稱（radio | lock | rocket | cpu | waveform | music | phone | gamepad | terminal | compass | dial | sparkles | book | workflow | flask | bookmark | code）
  * - accent: 卡片強調色（blue | violet | emerald | cyan | amber | rose）
  * - status: 狀態（"active" 已啟用 | "wip" 開發中 | "planned" 預留擴充）
- * - href: 內頁連結（例如 "./pages/ai-tools/"；尚未建立內頁可保留 ""）
+ * - href: 內頁連結（例如 "./pages/enigma-m3/"；尚未建立內頁可保留 ""）
  * - tags: 關鍵字標籤（選填）
  */
 window.HUB_CARDS = [
   {
     id: "morse-trainer",
     title: "莫爾斯電碼訓練卡 Pro",
-    description: "擬真黑金 PCB 摩爾斯電碼練習器，支援即時 CW 蜂鳴聲、LED 路徑發光、錄音回放與文字發報。",
-    category: "工具",
+    description: "擬真黑金 PCB 摩爾斯電碼練習器，支援即時 CW 蜂鳴聲、圓形短音與矩形長音 LED 路徑發光、錄音回放與文字發報。",
+    category: "密碼通訊",
     icon: "radio",
     accent: "amber",
     status: "active",
     href: "./pages/morse-trainer/",
-    tags: ["CW", "LED", "音效", "PCB"]
+    tags: ["CW", "LED", "PCB", "音效"]
   },
   {
-    id: "ai-tools",
-    title: "AI 工具集",
-    description: "整合常用的 Gemini 提示詞範本、文字處理與日常輔助小工具。",
-    category: "工具",
-    icon: "sparkles",
-    accent: "blue",
-    status: "planned",
-    href: "",
-    tags: ["Gemini", "Prompt"]
+    id: "enigma-m3",
+    title: "恩尼格瑪密碼機 M3",
+    description: "還原二戰三轉子與插線板加密機，配備復古鎢絲燈板、齒輪喀噠聲、即時路徑圖解教學與密電破譯關卡。",
+    category: "密碼通訊",
+    icon: "lock",
+    accent: "amber",
+    status: "active",
+    href: "./pages/enigma-m3/",
+    tags: ["Enigma", "轉子", "插線板", "解密"]
   },
   {
-    id: "projects",
-    title: "專案展示",
-    description: "集中管理各個互動網頁、小程式與獨立功能模組的入口。",
-    category: "專案",
+    id: "apollo-dsky",
+    title: "阿波羅登月電腦 DSKY",
+    description: "1969 年登月艙電腦操作面板，綠光七段顯示器、VERB/NOUN 指令教學、1202 警報模擬與登月檢查清單任務。",
+    category: "太空電腦",
     icon: "rocket",
+    accent: "emerald",
+    status: "active",
+    href: "./pages/apollo-dsky/",
+    tags: ["Apollo", "AGC", "DSKY", "太空"]
+  },
+  {
+    id: "altair-8800",
+    title: "Altair 8800 撥動開關電腦",
+    description: "1975 年微型電腦始祖前面板，整排紅光 LED 與金屬撥動開關，手把手學會二進位輸入、加法程式與跑馬燈。",
+    category: "太空電腦",
+    icon: "cpu",
+    accent: "rose",
+    status: "active",
+    href: "./pages/altair-8800/",
+    tags: ["8-bit", "二進位", "LED", "復古電腦"]
+  },
+  {
+    id: "shortwave-crt",
+    title: "短波無線電與 CRT 示波器",
+    description: "螢光綠 CRT 波形螢幕搭配實體調頻旋鈕與雜訊合成音效，搜尋神秘數字電台並解讀隱藏波形密碼。",
+    category: "密碼通訊",
+    icon: "waveform",
+    accent: "emerald",
+    status: "active",
+    href: "./pages/shortwave-crt/",
+    tags: ["CRT", "示波器", "短波", "數字電台"]
+  },
+  {
+    id: "pcb-drum-808",
+    title: "黑金 PCB 步進鼓機 808",
+    description: "黑金電路板風格 16 步進電子鼓機，內建 Web Audio 808 合成鼓聲、經典節奏型教學與即時發光掃描編曲。",
+    category: "聲光音樂",
+    icon: "music",
+    accent: "amber",
+    status: "active",
+    href: "./pages/pcb-drum-808/",
+    tags: ["TR-808", "節奏機", "PCB", "編曲"]
+  },
+  {
+    id: "rotary-switchboard",
+    title: "轉盤電話與人工總機交換台",
+    description: "可拖曳回彈的脈衝撥號轉盤與雙音多頻原理教學，附限時「人工接線生」插拔跳線挑戰小遊戲。",
+    category: "密碼通訊",
+    icon: "phone",
+    accent: "cyan",
+    status: "active",
+    href: "./pages/rotary-switchboard/",
+    tags: ["轉盤電話", "DTMF", "交換機", "接線生"]
+  },
+  {
+    id: "simon-pcb",
+    title: "Simon Says 聲光記憶 PCB",
+    description: "黑金 PCB 復刻 1978 經典四色發光聲光記憶機，支援無盡模式、倒序挑戰與音階加速記憶考驗。",
+    category: "經典遊戲",
+    icon: "gamepad",
     accent: "violet",
-    status: "planned",
-    href: "",
-    tags: ["Web", "模組"]
+    status: "active",
+    href: "./pages/simon-pcb/",
+    tags: ["Simon", "記憶遊戲", "LED", "音階"]
+  },
+  {
+    id: "teletype-tape",
+    title: "穿孔紙帶電傳打字機",
+    description: "體驗金屬字槌聲與行末回車鈴，將文字打成 5 孔／8 孔穿孔紙帶，再餵入光學掃描讀卡機還原解碼。",
+    category: "太空電腦",
+    icon: "terminal",
+    accent: "amber",
+    status: "active",
+    href: "./pages/teletype-tape/",
+    tags: ["紙帶", "Teletype", "ASCII", "打字機"]
+  },
+  {
+    id: "nautical-sextant",
+    title: "航海六分儀與天文定位儀",
+    description: "黃銅六分儀微調視角對齊太陽與海平面，學習不用 GPS 計算經緯度，挑戰大航海尋島定位任務。",
+    category: "機械導航",
+    icon: "compass",
+    accent: "blue",
+    status: "active",
+    href: "./pages/nautical-sextant/",
+    tags: ["六分儀", "天文導航", "經緯度", "航海"]
+  },
+  {
+    id: "curta-e6b",
+    title: "Curta 手搖計算機與 E6B 飛行尺",
+    description: "一頁收錄兩大精密機械神器：轉動手搖柄用齒輪算乘除法，並旋轉航空圓盤計算尺解開航速與油量考題。",
+    category: "機械導航",
+    icon: "dial",
+    accent: "violet",
+    status: "active",
+    href: "./pages/curta-e6b/",
+    tags: ["Curta", "E6B", "機械計算", "航空"]
   },
   {
     id: "notes",
     title: "知識與筆記",
-    description: "記錄開發心得、技術文件、學習整理與常用指令速查表。",
-    category: "筆記",
+    description: "預留擴充：記錄開發心得、技術文件、學習整理與常用指令速查表。",
+    category: "預留擴充",
     icon: "book",
     accent: "emerald",
     status: "planned",
@@ -58,36 +146,14 @@ window.HUB_CARDS = [
     tags: ["文件", "知識庫"]
   },
   {
-    id: "automation",
-    title: "自動化流程",
-    description: "放置排程任務、API 串接工具與日常重複作業的自動化腳本。",
-    category: "工具",
-    icon: "workflow",
+    id: "lab",
+    title: "實驗室",
+    description: "預留擴充：測試新點子、介面原型（Prototype）與各種實驗性互動工具。",
+    category: "預留擴充",
+    icon: "flask",
     accent: "cyan",
     status: "planned",
     href: "",
-    tags: ["Workflow", "腳本"]
-  },
-  {
-    id: "lab",
-    title: "實驗室",
-    description: "測試新點子、介面原型（Prototype）與各種實驗性功能。",
-    category: "實驗",
-    icon: "flask",
-    accent: "amber",
-    status: "planned",
-    href: "",
     tags: ["Prototype", "測試"]
-  },
-  {
-    id: "resources",
-    title: "常用資源",
-    description: "收藏高頻使用的外部服務、官方文件與設計開發參考網站。",
-    category: "資源",
-    icon: "bookmark",
-    accent: "rose",
-    status: "planned",
-    href: "",
-    tags: ["書籤", "參考"]
   }
 ];

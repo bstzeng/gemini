@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑金 PCB 步進鼓機 808 — PCB Step Sequencer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workbench-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="topbar-title">
+        <h1>黑金 PCB 步進鼓機 808</h1>
+        <span class="pro-tag">REV 2.0</span>
+      </div>
+      <button id="muteBtn" class="icon-pill" type="button" aria-pressed="false" aria-label="切換靜音">
+        <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="muteLabel">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- PCB Hardware Unit -->
+    <section class="pcb-board" aria-label="PCB-808 步進鼓機硬體面板">
+      <!-- Subtle Gold Copper Traces Background SVG -->
+      <svg class="pcb-traces" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="rgba(232,196,104,0.13)" stroke-width="1.4">
+          <path d="M40 58 H190 L212 80 H460" />
+          <path d="M40 70 H175 L198 93 H410" />
+          <path d="M1060 66 H850 L826 90 H640" />
+          <path d="M44 480 H260 L284 456 H520" />
+          <path d="M1056 474 H790 L768 452 H580" />
+          <path d="M550 28 V96" />
+          <path d="M562 28 V84 L584 106 H720" />
+          <circle cx="212" cy="80" r="3" fill="rgba(232,196,104,0.22)" />
+          <circle cx="460" cy="80" r="3" fill="rgba(232,196,104,0.22)" />
+          <circle cx="826" cy="90" r="3" fill="rgba(232,196,104,0.22)" />
+          <circle cx="284" cy="456" r="3" fill="rgba(232,196,104,0.22)" />
+          <circle cx="768" cy="452" r="3" fill="rgba(232,196,104,0.22)" />
+        </g>
+      </svg>
+
+      <!-- 4 Corner ENIG Gold Mounting Holes -->
+      <span class="mount-hole tl" aria-hidden="true"></span>
+      <span class="mount-hole tr" aria-hidden="true"></span>
+      <span class="mount-hole bl" aria-hidden="true"></span>
+      <span class="mount-hole br" aria-hidden="true"></span>
+
+      <!-- PCB Top Bezel: Silkscreen + Digital Readouts + Scope + VU Meter -->
+      <div class="pcb-header">
+        <div class="pcb-brand">
+          <div class="brand-row">
+            <span class="smd-led pwr-led" aria-hidden="true"></span>
+            <span class="silkscreen-title">PCB-808 RHYTHM COMPOSER</span>
+            <span class="silkscreen-rev">| REV 2.0</span>
+          </div>
+          <div class="silkscreen-sub">PURE WEB AUDIO ANALOG MODELING · ENIG GOLD EDITION · 16-STEP MATRIX</div>
+        </div>
+
+        <div class="pcb-telemetry">
+          <div class="digital-box">
+            <span class="digital-label">STEP</span>
+            <span id="stepDisplay" class="digital-value">--</span>
+          </div>
+          <div class="digital-box">
+            <span class="digital-label">BPM</span>
+            <span id="bpmReadout" class="digital-value">118</span>
+          </div>
+
+          <div class="scope-module" title="即時音訊示波器與輸出電平">
+            <div class="scope-header">
+              <span>OSC SCOPE</span>
+              <span>VU dB</span>
+            </div>
+            <div class="scope-body">
+              <canvas id="scopeCanvas" width="180" height="44" aria-label="即時音訊波形示波器"></canvas>
+              <div id="vuMeter" class="vu-bar" aria-label="音量峰值指示燈"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transport & Sound Sculpting Strip -->
+      <div class="control-deck">
+        <div class="transport-group">
+          <button id="playBtn" class="pcb-btn primary-btn" type="button">
+            <span id="playLed" class="btn-led" aria-hidden="true"></span>
+            <span id="playBtnText">播放</span>
+            <kbd class="key-hint">SPACE</kbd>
+          </button>
+          <button id="clearBtn" class="pcb-btn" type="button">清除步進</button>
+          <button id="randomBtn" class="pcb-btn" type="button">隨機節奏</button>
+        </div>
+
+        <div class="knobs-group">
+          <label class="param-control" for="bpmSlider">
+            <span class="param-top">
+              <span class="param-name">速度 BPM</span>
+              <span id="bpmValue" class="param-val">118 BPM</span>
+            </span>
+            <input id="bpmSlider" type="range" min="70" max="160" value="118" step="1" />
+          </label>
+
+          <label class="param-control" for="swingSlider">
+            <span class="param-top">
+              <span class="param-name">搖擺 SWING</span>
+              <span id="swingValue" class="param-val">0%</span>
+            </span>
+            <input id="swingSlider" type="range" min="0" max="40" value="0" step="1" />
+          </label>
+
+          <label class="param-control" for="filterSlider">
+            <span class="param-top">
+              <span class="param-name">低通濾波 LPF</span>
+              <span id="filterValue" class="param-val">16.0 kHz</span>
+            </span>
+            <input id="filterSlider" type="range" min="0" max="100" value="96" step="1" />
+          </label>
+
+          <label class="param-control" for="volumeSlider">
+            <span class="param-top">
+              <span class="param-name">主音量 VOL</span>
+              <span id="volumeValue" class="param-val">82%</span>
+            </span>
+            <input id="volumeSlider" type="range" min="0" max="100" value="82" step="1" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Challenge Mode 8-Step Banner (Visible only during Beat Copy Challenge) -->
+      <div id="challengeGridBanner" class="challenge-grid-banner" hidden>
+        <span class="banner-dot" aria-hidden="true"></span>
+        <span><strong>聽鼓挑戰模式啟動中：</strong>請在前 <strong>1–8 步</strong>（紅／橘色區）點亮與目標相同的鼓點，步驟 9–16 已暫時鎖定。</span>
+      </div>
+
+      <!-- 16-Step Glowing LED Sequencer Matrix -->
+      <div class="sequencer-scroll">
+        <div id="sequencerMatrix" class="sequencer-matrix" role="grid" aria-label="4 軌 16 步進鼓機矩陣">
+          <!-- Playhead Indicator Row -->
+          <div class="seq-row playhead-row" aria-hidden="true">
+            <div class="track-header-spacer">
+              <span class="silk-mini">CH / PAD</span>
+              <span class="silk-mini">16-STEP LED BUS</span>
+            </div>
+            <div id="playheadSteps" class="steps-row playhead-cells"></div>
+          </div>
+
+          <!-- Track rows dynamically populated by app.js -->
+          <div id="trackRows" class="track-rows"></div>
+        </div>
+      </div>
+
+      <div class="pcb-footer-silk">
+        <span>TIP: 點擊左側 BD / SD / CH / CP 試聽單音 · 拖曳可連續塗畫步進 · 空白鍵控制播放</span>
+        <span>TR-808 COLOR GROUPS: 1-4 RED · 5-8 ORANGE · 9-12 AMBER · 13-16 WARM WHITE</span>
+      </div>
+    </section>
+
+    <!-- Interactive Learning & Challenge Deck -->
+    <section class="lower-deck" aria-label="節奏教學與挑戰互動區">
+      <div class="deck-tabs" role="tablist" aria-label="模式切換">
+        <button id="tabBtnPresets" class="deck-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panelPresets">
+          🎛 經典節奏型教學
+        </button>
+        <button id="tabBtnChallenge" class="deck-tab" type="button" role="tab" aria-selected="false" aria-controls="panelChallenge">
+          🎯 聽鼓打節拍挑戰
+        </button>
+      </div>
+
+      <!-- Tab 1: Classic Beats Tutorial -->
+      <div id="panelPresets" class="deck-panel" role="tabpanel" aria-labelledby="tabBtnPresets">
+        <div class="panel-intro">
+          <div>
+            <h2>一鍵載入 4 大經典 808 節奏型</h2>
+            <p>16 步進代表 <strong>1 個 4/4 拍小節</strong>，每 4 格為 1 拍（十六分音符）。點擊下方卡片載入鼓點，觀察 LED 排列並搭配 <strong>SWING</strong> 與 <strong>LPF 濾波器</strong>感受不同曲風的律動密碼！</p>
+          </div>
+          <div class="theory-badges">
+            <span class="theory-chip"><b>BD</b> 決定低頻脈動與重拍</span>
+            <span class="theory-chip"><b>SD / CP</b> 鎖定第 2、4 拍反拍</span>
+            <span class="theory-chip"><b>CH</b> 切分十六分音符推動速度感</span>
+          </div>
+        </div>
+
+        <div id="presetGrid" class="preset-grid"></div>
+
+        <div id="presetLessonBox" class="lesson-box">
+          <div class="lesson-badge">律動原理解析</div>
+          <h3 id="lessonTitle">Four-on-the-Floor（電子舞曲四拍）</h3>
+          <p id="lessonDesc">大鼓精準踩在每一拍正拍（第 1、5、9、13 步），創造穩定推進的舞池能量；小鼓與拍手落在第 2、4 拍反拍（5、13 步），閉合鈸填補後半拍，讓整段節奏俐落又有彈性。</p>
+          <p id="lessonTip" class="lesson-tip">💡 動手實驗：試著把 LPF 慢慢拉低再拉高，做出 DJ 經典的「濾波掃頻（Filter Sweep）」過門效果！</p>
+        </div>
+      </div>
+
+      <!-- Tab 2: Beat Copy Challenge -->
+      <div id="panelChallenge" class="deck-panel" role="tabpanel" aria-labelledby="tabBtnChallenge" hidden>
+        <div class="challenge-header">
+          <div>
+            <h2>聽鼓打節拍挑戰（8 步精準還原）</h2>
+            <p>按下「聆聽目標節奏」反覆聽取 8 步目標鼓點，接著在上方 PCB 矩陣的前 8 格（1–8 步）點亮對應的鼓聲，最後按「檢查準確度」驗收你的聽力！</p>
+          </div>
+          <div class="challenge-stats">
+            <div class="stat-pill">
+              <span class="stat-label">目前關卡</span>
+              <strong id="challengeLevelText">第 1 關 / 5</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">連勝紀錄</span>
+              <strong id="challengeStreakText">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">最高分</span>
+              <strong id="challengeBestText">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="challenge-card">
+          <div class="challenge-meta">
+            <div>
+              <span id="challengeBadge" class="challenge-tag">LEVEL 1 · 入門</span>
+              <h3 id="challengeTitle">基礎四拍脈動</h3>
+              <p id="challengeHint" class="challenge-hint">提示：仔細聽 BD（大鼓）和 CH（腳踏鈸）的交錯位置，共使用 2 條軌道。</p>
+            </div>
+            <div class="challenge-mini-progress">
+              <span class="mini-label">目標試聽進度（8 步）</span>
+              <div id="challengeListenLeds" class="mini-led-row" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="challenge-actions">
+            <button id="challengeListenBtn" class="pcb-btn primary-btn" type="button">🎧 聆聽目標節奏</button>
+            <button id="challengeCheckBtn" class="pcb-btn gold-btn" type="button">✓ 檢查準確度</button>
+            <button id="challengeRevealBtn" class="pcb-btn" type="button">👁 顯示答案</button>
+            <button id="challengeNextBtn" class="pcb-btn" type="button">➜ 下一關</button>
+            <button id="challengeRandomBtn" class="pcb-btn" type="button">🎲 隨機出題</button>
+          </div>
+
+          <div id="challengeFeedback" class="challenge-feedback" aria-live="polite">
+            按下「🎧 聆聽目標節奏」開始聽題，或在 PCB 面板點選前 8 步直接作答。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

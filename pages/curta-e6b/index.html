@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curta 手搖計算機與 E6B 飛行尺 — Mechanical Calculators</title>
+  <meta name="description" content="經典雙機械精密計算儀器模擬器：Curta Type I 手搖機械計算機（胡椒研磨器）與 E6B 航空對數圓盤計算尺，具備真實棘輪齒輪音效、原理教學與互動任務挑戰。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101318' stroke='%23d4a84f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e4e7ec' stroke-width='2'/%3E%3Cpolygon points='16,7 19,12 13,12' fill='%23ef4444'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23d4a84f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workshop-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+
+      <div class="topbar-brand">
+        <span class="precision-tag">SWISS &amp; AVIATION LAB</span>
+        <h1>Curta 手搖計算機與 E6B 飛行尺</h1>
+      </div>
+
+      <button id="mute-toggle" class="icon-pill" type="button" aria-pressed="false" title="切換機械音效開關">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <span id="mute-label">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dual Instrument Switcher Bar -->
+  <div class="container mode-banner">
+    <div class="instrument-switcher" role="tablist" aria-label="選擇機械計算儀器">
+      <button id="switch-curta" class="inst-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="section-curta">
+        <span class="inst-code">TYPE I · 1948</span>
+        <strong>Curta 手搖機械計算機</strong>
+      </button>
+      <button id="switch-e6b" class="inst-tab" type="button" role="tab" aria-selected="false" aria-controls="section-e6b">
+        <span class="inst-code">E6B · 1940</span>
+        <strong>E6B 航空圓盤計算尺</strong>
+      </button>
+    </div>
+    <div class="global-score-badge">
+      <span>總工程積分</span>
+      <strong id="global-score">0</strong>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- ========================================================= -->
+    <!-- INSTRUMENT 1: CURTA TYPE I MECHANICAL CALCULATOR          -->
+    <!-- ========================================================= -->
+    <section id="section-curta" class="instrument-section is-active" aria-label="Curta Type I 手搖計算機">
+      <div class="split-layout">
+        <!-- Left: Physical Curta Cylinder Hardware -->
+        <div class="hardware-card curta-stage">
+          <div class="hardware-head">
+            <div>
+              <h2>CURTA TYPE I · LIECHTENSTEIN</h2>
+              <p class="hardware-sub">階梯鼓輪機械計算機（「胡椒研磨器」Pepper Grinder）</p>
+            </div>
+            <span class="serial-plate">NO. 048129</span>
+          </div>
+
+          <!-- Curta Physical Assembly -->
+          <div class="curta-body-shell">
+            <!-- Top Crank Handle SVG + Mode Collar -->
+            <div class="curta-crank-deck">
+              <div class="crank-svg-wrap" id="curta-crank-trigger" title="點擊搖動手把旋轉 360°">
+                <svg id="curta-crank-svg" viewBox="0 0 260 116" width="260" height="116" role="img" aria-label="Curta 頂部手搖曲柄與加減模式套筒">
+                  <defs>
+                    <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#7c8594" />
+                      <stop offset="35%" stop-color="#f1f5f9" />
+                      <stop offset="65%" stop-color="#94a3b8" />
+                      <stop offset="100%" stop-color="#475569" />
+                    </linearGradient>
+                    <linearGradient id="bakeliteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#3a3f4b" />
+                      <stop offset="50%" stop-color="#14171d" />
+                      <stop offset="100%" stop-color="#050608" />
+                    </linearGradient>
+                    <linearGradient id="brassAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#a87a24" />
+                      <stop offset="50%" stop-color="#f3d488" />
+                      <stop offset="100%" stop-color="#8b6319" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Top Knurled Carriage Ring Base -->
+                  <rect x="34" y="88" width="192" height="22" rx="5" fill="#181b22" stroke="#525b6c" stroke-width="1.2" />
+                  <line x1="48" y1="90" x2="48" y2="108" stroke="#363c48" stroke-width="2" />
+                  <line x1="68" y1="90" x2="68" y2="108" stroke="#363c48" stroke-width="2" />
+                  <line x1="192" y1="90" x2="192" y2="108" stroke="#363c48" stroke-width="2" />
+                  <line x1="212" y1="90" x2="212" y2="108" stroke="#363c48" stroke-width="2" />
+
+                  <!-- Movable Shaft + Crank Assembly (shifts Y on Add/Sub) -->
+                  <g id="curta-shaft-group" class="shaft-group" transform="translate(0, 0)">
+                    <!-- Central Chrome Shaft -->
+                    <rect x="116" y="42" width="28" height="48" rx="3" fill="url(#chromeGrad)" stroke="#334155" stroke-width="1" />
+                    <!-- Red/Gold Subtract Ring visible when pulled UP -->
+                    <rect id="curta-sub-ring" x="117" y="72" width="26" height="6" fill="#ef4444" opacity="0.2" />
+                    <rect x="108" y="34" width="44" height="14" rx="4" fill="url(#bakeliteGrad)" stroke="#64748b" stroke-width="1" />
+
+                    <!-- Orbiting Crank Arm + Handle -->
+                    <g id="curta-crank-rotor">
+                      <rect x="124" y="28" width="84" height="10" rx="5" fill="url(#chromeGrad)" stroke="#334155" stroke-width="1" />
+                      <circle cx="130" cy="33" r="6" fill="url(#brassAccent)" stroke="#1e293b" stroke-width="1" />
+                      <!-- Sculpted Bakelite Crank Knob -->
+                      <path d="M 197 6 C 197 2 213 2 213 6 L 216 26 C 216 32 194 32 194 26 Z" fill="url(#bakeliteGrad)" stroke="#94a3b8" stroke-width="1.1" />
+                      <ellipse cx="205" cy="7" rx="7.5" ry="3" fill="#475569" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="crank-controls">
+                <button id="curta-crank-btn" class="crank-action-btn" type="button">
+                  <span class="crank-icon">↻</span>
+                  <span>搖動手把 CRANK 360°</span>
+                  <kbd>Space</kbd>
+                </button>
+
+                <div class="collar-mode-group" role="group" aria-label="加減模式套筒">
+                  <button id="curta-mode-add" class="collar-btn is-active" type="button">⬇ 按下：加法 (+)</button>
+                  <button id="curta-mode-sub" class="collar-btn" type="button">⬆ 拉起：減法 (−)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Upper Carriage: Result Register (8 digits) & Revolution Counter (6 digits) -->
+            <div class="curta-registers-collar">
+              <div class="register-block">
+                <div class="reg-label-row">
+                  <span class="silk-label">RESULT REGISTER（結果暫存器 · 8 位）</span>
+                  <span id="curta-result-text" class="reg-numeric">0</span>
+                </div>
+                <div id="curta-result-drums" class="drum-bank is-dark" aria-label="8位數結果暫存器"></div>
+              </div>
+
+              <div class="register-block">
+                <div class="reg-label-row">
+                  <span class="silk-label">REV COUNTER（圈數計數器 · 6 位）</span>
+                  <span id="curta-counter-text" class="reg-numeric is-silver">0</span>
+                </div>
+                <div id="curta-counter-drums" class="drum-bank is-silver" aria-label="6位數圈數計數器"></div>
+              </div>
+
+              <!-- Carriage Position & Clear Ring -->
+              <div class="carriage-bar">
+                <div class="carriage-shift-group">
+                  <span class="silk-label">CARRIAGE POS（載架位數平移）</span>
+                  <div class="pos-pills" role="group" aria-label="載架乘數位置">
+                    <button id="pos-1" class="pos-btn is-active" type="button">×1</button>
+                    <button id="pos-10" class="pos-btn" type="button">×10</button>
+                    <button id="pos-100" class="pos-btn" type="button">×100</button>
+                    <button id="pos-1000" class="pos-btn" type="button">×1000</button>
+                  </div>
+                </div>
+
+                <button id="curta-clear-btn" class="clear-ring-btn" type="button" title="旋轉歸零環，清除結果與計數器">
+                  ⟲ 歸零環 CLEAR
+                </button>
+              </div>
+            </div>
+
+            <!-- Cylindrical Matte-Black Knurled Body: 6 Setting Sliders -->
+            <div class="curta-cylinder-body">
+              <div class="cylinder-header">
+                <div>
+                  <span class="silk-label">SETTING SLIDERS（6 位數設定滑桿 · 點擊或上下拖曳）</span>
+                  <strong id="curta-setting-readout" class="setting-big-num">000,125</strong>
+                </div>
+                <div class="cylinder-meta">
+                  <span class="crank-pill">本次已搖：<strong id="curta-crank-count">0</strong> 圈</span>
+                  <button id="curta-reset-sliders" class="micro-btn" type="button">滑桿歸零</button>
+                </div>
+              </div>
+
+              <div id="curta-sliders-grid" class="sliders-grid" aria-label="6位數設定滑桿群組"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Curta Guide, Guided Example & Minimal-Crank Challenges -->
+        <aside class="panel-card">
+          <div class="sub-tab-bar" role="tablist">
+            <button id="curta-tab-guide" class="sub-tab-btn is-active" type="button" role="tab" aria-selected="true">原理與 5 圈乘法教學</button>
+            <button id="curta-tab-challenge" class="sub-tab-btn" type="button" role="tab" aria-selected="false">極簡圈數挑戰 (4 關)</button>
+          </div>
+
+          <!-- Curta Guide Panel -->
+          <div id="curta-panel-guide" class="sub-panel is-active">
+            <div class="info-callout">
+              <h3>階梯鼓輪（Stepped Drum）的機械奇蹟</h3>
+              <p>Curta 由奧地利工程師 Curt Herzstark 設計，將龐大的桌上機械計算機微縮至手掌大小。核心是一顆具 9 階齒數的中央階梯鼓輪：每搖動一圈，設定滑桿便將數值透過齒輪精準傳入頂部結果暫存器！</p>
+            </div>
+
+            <div class="walkthrough-box">
+              <div class="walkthrough-head">
+                <div>
+                  <h4>互動演示：只用 5 圈算出 125 × 23</h4>
+                  <p>不用傻傻搖 23 圈！善用「載架平移 ×10」就能像十進位直式乘法一樣省力。</p>
+                </div>
+                <div class="walkthrough-btns">
+                  <button id="curta-demo-start" class="gold-btn-sm" type="button">重設並開始</button>
+                  <button id="curta-demo-step" class="outline-btn-sm" type="button">自動執行一步</button>
+                </div>
+              </div>
+
+              <ol id="curta-walkthrough-steps" class="walkthrough-list">
+                <li data-step="1"><span>步驟 1</span> 將下方設定滑桿調成 <strong>000125</strong>（並按歸零環）</li>
+                <li data-step="2"><span>步驟 2</span> 載架保持在 <strong>×1</strong>、模式 <strong>(+)</strong>，搖動手把 <strong>3 圈</strong>（得 375）</li>
+                <li data-step="3"><span>步驟 3</span> 將載架切換至 <strong>×10</strong>，再搖動手把 <strong>2 圈</strong>（加 2,500 → <strong>2,875</strong>！）</li>
+              </ol>
+              <div id="curta-walkthrough-status" class="walkthrough-status">準備就緒：請依序操作左側 Curta，或點擊「自動執行一步」觀察齒輪動作！</div>
+            </div>
+
+            <div class="history-box">
+              <div class="history-head">
+                <span class="silk-label">機械運算記錄帶 OPERATION LOG</span>
+                <button id="curta-clear-log" class="micro-btn" type="button">清空紀錄</button>
+              </div>
+              <ul id="curta-history-log" class="history-list">
+                <li class="is-empty">尚未搖動手把…</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Curta Challenge Panel -->
+          <div id="curta-panel-challenge" class="sub-panel">
+            <div class="challenge-top">
+              <div>
+                <span class="silk-label">CURTA 機械工程師挑戰</span>
+                <strong id="curta-challenge-progress" class="gold-mono-sm">0 / 4 關完成</strong>
+              </div>
+              <div id="curta-challenge-pills" class="level-pills"></div>
+            </div>
+
+            <div class="challenge-card">
+              <h3 id="curta-ch-title">關卡 1：快速雙位數乘法</h3>
+              <p id="curta-ch-desc" class="ch-desc"></p>
+
+              <div class="ch-targets">
+                <div class="ch-metric">
+                  <span>目標算式</span>
+                  <strong id="curta-ch-expr">125 × 23</strong>
+                </div>
+                <div class="ch-metric">
+                  <span>目標結果</span>
+                  <strong id="curta-ch-target">2,875</strong>
+                </div>
+                <div class="ch-metric">
+                  <span>金牌圈數上限</span>
+                  <strong id="curta-ch-maxcranks">≤ 5 圈</strong>
+                </div>
+              </div>
+
+              <div class="ch-live-bar">
+                <span>目前結果：<strong id="curta-ch-live-res">0</strong></span>
+                <span>已用圈數：<strong id="curta-ch-live-cranks">0</strong> 圈</span>
+              </div>
+
+              <div class="ch-actions">
+                <button id="curta-challenge-verify" class="primary-gold-btn" type="button">驗證計算結果</button>
+                <button id="curta-challenge-hint-btn" class="outline-btn-sm" type="button">捷徑提示</button>
+                <button id="curta-challenge-next" class="outline-btn-sm" type="button" hidden>下一關 →</button>
+              </div>
+
+              <div id="curta-challenge-hint" class="hint-panel" hidden></div>
+              <div id="curta-challenge-feedback" class="feedback-panel" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INSTRUMENT 2: E6B AVIATION FLIGHT COMPUTER SLIDE RULE     -->
+    <!-- ========================================================= -->
+    <section id="section-e6b" class="instrument-section" aria-label="E6B 航空圓盤計算尺">
+      <div class="split-layout">
+        <!-- Left: Brushed Aluminum E6B Circular Slide Rule SVG -->
+        <div class="hardware-card e6b-stage">
+          <div class="hardware-head">
+            <div>
+              <h2>E6B FLIGHT COMPUTER · CIRCULAR SLIDE RULE</h2>
+              <p class="hardware-sub">對數圓盤計算尺 · 拖曳內圈銀盤對準 ▲ 60，再拖曳紅線讀數</p>
+            </div>
+            <span class="serial-plate">ASA · E6B-ALU</span>
+          </div>
+
+          <!-- Interactive Circular SVG -->
+          <div class="e6b-wheel-container">
+            <svg id="e6b-svg" class="e6b-svg" viewBox="0 0 520 520" role="img" aria-label="互動 E6B 航空對數圓盤計算尺">
+              <defs>
+                <radialGradient id="aluOuter" cx="35%" cy="30%" r="75%">
+                  <stop offset="0%" stop-color="#f1f5f9" />
+                  <stop offset="55%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#8b95a5" />
+                </radialGradient>
+                <radialGradient id="aluInner" cx="40%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="65%" stop-color="#dde3ec" />
+                  <stop offset="100%" stop-color="#a5b0c0" />
+                </radialGradient>
+                <radialGradient id="centerHub" cx="38%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#f8e3a8" />
+                  <stop offset="60%" stop-color="#b8882d" />
+                  <stop offset="100%" stop-color="#5c400e" />
+                </radialGradient>
+                <filter id="wheelShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity="0.55" />
+                </filter>
+              </defs>
+
+              <!-- Outer Matte Anodized Frame Ring -->
+              <circle cx="260" cy="260" r="250" fill="#171b23" stroke="#475569" stroke-width="2" filter="url(#wheelShadow)" />
+              <!-- Outer Brushed Aluminum Stationary Ring (A-Scale: Distance / Fuel / Speed) -->
+              <circle cx="260" cy="260" r="238" fill="url(#aluOuter)" stroke="#334155" stroke-width="1.5" />
+              <circle cx="260" cy="260" r="184" fill="none" stroke="#1e293b" stroke-width="1.4" />
+
+              <!-- Outer Scale Engraving Labels -->
+              <text x="260" y="34" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" letter-spacing="1.4">MILES · GALLONS · DISTANCE (OUTER)</text>
+
+              <!-- Outer Stationary Ticks (populated by JS) -->
+              <g id="e6b-outer-ticks"></g>
+
+              <!-- Rotatable Inner Aluminum Wheel (B-Scale: Time in Minutes / ▲ 60 Rate Index) -->
+              <g id="e6b-inner-wheel" class="e6b-rotatable" transform="rotate(0 260 260)">
+                <circle cx="260" cy="260" r="182" fill="url(#aluInner)" stroke="#0f172a" stroke-width="1.5" />
+                <circle cx="260" cy="260" r="126" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+                <circle cx="260" cy="260" r="121" fill="#18202c" stroke="rgba(212,168,79,0.45)" stroke-width="1" />
+
+                <!-- Inner Dial Decorative Crosshairs & Text -->
+                <line x1="260" y1="152" x2="260" y2="368" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+                <line x1="152" y1="260" x2="368" y2="260" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+                <text x="260" y="206" text-anchor="middle" fill="#f3d488" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.8">E6B COMPUTER</text>
+                <text x="260" y="222" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1">MINUTES · TIME (INNER)</text>
+                <text x="260" y="308" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8">SET ▲ 60 TO RATE</text>
+                <text x="260" y="322" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="7.5">DRAG WHEEL TO ROTATE</text>
+
+                <!-- Inner Wheel Ticks & ▲ 60 Index (populated by JS) -->
+                <g id="e6b-inner-ticks"></g>
+              </g>
+
+              <!-- Interactive Red Translucent Hairline Cursor -->
+              <g id="e6b-hairline-group" class="e6b-hairline" transform="rotate(0 260 260)">
+                <!-- Translucent Aviation Cursor Strip -->
+                <rect x="249" y="14" width="22" height="246" rx="4" fill="rgba(239, 68, 68, 0.12)" stroke="rgba(239, 68, 68, 0.45)" stroke-width="1" />
+                <!-- Precision Center Hairline -->
+                <line x1="260" y1="14" x2="260" y2="250" stroke="#ef4444" stroke-width="1.8" />
+                <!-- Outer Grab Handle Tab -->
+                <g id="e6b-hairline-handle">
+                  <rect x="244" y="4" width="32" height="16" rx="4" fill="#dc2626" stroke="#fecaca" stroke-width="1.2" />
+                  <polygon points="260,21 255,14 265,14" fill="#fef2f2" />
+                </g>
+              </g>
+
+              <!-- Brass Center Pivot Rivet -->
+              <circle cx="260" cy="260" r="18" fill="url(#centerHub)" stroke="#1e293b" stroke-width="2" />
+              <circle cx="260" cy="260" r="6" fill="#181c24" stroke="#f8e3a8" stroke-width="1.2" />
+            </svg>
+          </div>
+
+          <!-- E6B Live Digital Verification & Precision Controls -->
+          <div class="e6b-controls-deck">
+            <div class="e6b-mode-row">
+              <div class="segmented" role="group" aria-label="E6B 單位模式">
+                <button id="e6b-mode-speed" class="seg-btn is-active" type="button">✈ 地速與航程 (kt / NM)</button>
+                <button id="e6b-mode-fuel" class="seg-btn" type="button">⛽ 耗油率計算 (GPH / GAL)</button>
+              </div>
+              <span id="e6b-formula-pill" class="mono-tag">D = V × T ÷ 60</span>
+            </div>
+
+            <div class="e6b-readout-strip">
+              <div class="e6b-read-box">
+                <span class="silk-label">▲ 60 指標對準（速率）</span>
+                <strong id="e6b-read-rate" class="read-amber">120 kt</strong>
+                <span id="e6b-read-rate-scale" class="sub-scale">外圈刻度 12.0</span>
+              </div>
+              <div class="e6b-read-box">
+                <span class="silk-label">紅線內圈（飛行時間）</span>
+                <strong id="e6b-read-time" class="read-light">45.0 min</strong>
+                <span id="e6b-read-time-hm" class="sub-scale">0:45</span>
+              </div>
+              <div class="e6b-read-box is-highlight">
+                <span class="silk-label">紅線外圈（對齊讀數）</span>
+                <strong id="e6b-read-result" class="read-emerald">90.0 NM</strong>
+                <span id="e6b-read-result-scale" class="sub-scale">外圈刻度 90.0</span>
+              </div>
+            </div>
+
+            <div class="e6b-sliders-grid">
+              <div class="e6b-slider-box">
+                <div class="slider-head">
+                  <label for="e6b-rate-slider" id="e6b-rate-label">轉動內盤：將 ▲ 60 對準速度</label>
+                  <div class="quick-mini">
+                    <button class="mini-preset" data-rate="90" type="button">90</button>
+                    <button class="mini-preset" data-rate="120" type="button">120</button>
+                    <button class="mini-preset" data-rate="150" type="button">150</button>
+                    <button class="mini-preset" data-rate="180" type="button">180</button>
+                  </div>
+                </div>
+                <input id="e6b-rate-slider" class="precision-range" type="range" min="60" max="300" step="1" value="120" />
+              </div>
+
+              <div class="e6b-slider-box">
+                <div class="slider-head">
+                  <label for="e6b-time-slider">旋轉紅線游標：選擇時間（分鐘）</label>
+                  <div class="quick-mini">
+                    <button class="mini-time" data-time="15" type="button">15m</button>
+                    <button class="mini-time" data-time="30" type="button">30m</button>
+                    <button class="mini-time" data-time="45" type="button">45m</button>
+                    <button class="mini-time" data-time="75" type="button">75m</button>
+                  </div>
+                </div>
+                <input id="e6b-time-slider" class="precision-range is-crimson" type="range" min="10" max="90" step="0.5" value="45" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: E6B Guide & Aviation Flight Challenges -->
+        <aside class="panel-card">
+          <div class="sub-tab-bar" role="tablist">
+            <button id="e6b-tab-guide" class="sub-tab-btn is-active" type="button" role="tab" aria-selected="true">對數圓尺原理教學</button>
+            <button id="e6b-tab-challenge" class="sub-tab-btn" type="button" role="tab" aria-selected="false">E6B 航空任務 (4 關)</button>
+          </div>
+
+          <!-- E6B Guide Panel -->
+          <div id="e6b-panel-guide" class="sub-panel is-active">
+            <div class="info-callout">
+              <h3>為什麼轉動圓盤就能做乘除法？</h3>
+              <p>E6B 外圈與內圈刻的不是等距線性刻度，而是<strong>對數刻度</strong>（角度 <code>θ = 360° × log₁₀(x)</code>）。根據對數性質 <code>log(V) + log(T) − log(60) = log(V×T/60)</code>，只要把角度相加，就能免電池瞬間算出航程與耗油！</p>
+            </div>
+
+            <div class="e6b-steps">
+              <div class="e6b-step-card">
+                <span class="step-badge">1</span>
+                <div>
+                  <h4>將紅色 ▲ 60 指標對準「每小時速率」</h4>
+                  <p>把內圈的紅色 <code>▲ 60</code>（代表 60 分鐘 = 1 小時）轉去對準外圈的「地速（kt）」或「每小時耗油（GPH）」。例如 120 kt 就對準外圈的 <code>12</code>。</p>
+                </div>
+              </div>
+
+              <div class="e6b-step-card">
+                <span class="step-badge">2</span>
+                <div>
+                  <h4>移動紅線到內圈的「飛行分鐘數」</h4>
+                  <p>固定內盤不動，把紅色游標線對準內圈的分鐘數（如 <code>45</code> 分鐘），紅線所指的外圈數字（<code>90</code>）就是飛行距離 90 海里！</p>
+                </div>
+              </div>
+
+              <div class="e6b-step-card">
+                <span class="step-badge">3</span>
+                <div>
+                  <h4>反推時間一樣瞬間完成</h4>
+                  <p>若已知速度與剩餘距離，同樣將 <code>▲ 60</code> 對準速度，把紅線移到外圈的「距離」，直接往下看內圈刻度就是「預計抵達分鐘數」！</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-btn-row">
+              <button id="e6b-demo-1" class="gold-btn-sm" type="button">演示：120 kt × 45 min = 90 NM</button>
+              <button id="e6b-demo-2" class="outline-btn-sm" type="button">演示：12 GPH × 75 min = 15 GAL</button>
+            </div>
+          </div>
+
+          <!-- E6B Challenge Panel -->
+          <div id="e6b-panel-challenge" class="sub-panel">
+            <div class="challenge-top">
+              <div>
+                <span class="silk-label">E6B 飛行員實戰認證</span>
+                <strong id="e6b-challenge-progress" class="gold-mono-sm">0 / 4 關完成</strong>
+              </div>
+              <div id="e6b-challenge-pills" class="level-pills"></div>
+            </div>
+
+            <div class="challenge-card">
+              <h3 id="e6b-ch-title">航空任務 1：巡航航程計算</h3>
+              <p id="e6b-ch-desc" class="ch-desc"></p>
+
+              <div class="ch-targets">
+                <div class="ch-metric">
+                  <span>已知速率</span>
+                  <strong id="e6b-ch-given1">120 kt</strong>
+                </div>
+                <div class="ch-metric">
+                  <span>已知條件</span>
+                  <strong id="e6b-ch-given2">45 分鐘</strong>
+                </div>
+                <div class="ch-metric">
+                  <span>求解目標</span>
+                  <strong id="e6b-ch-ask">距離 (NM)</strong>
+                </div>
+              </div>
+
+              <div class="e6b-ch-check">
+                <div id="e6b-ch-align-status" class="align-status">尚未對準 ▲ 60 指標（請旋轉銀盤對準指定速率）</div>
+                <div class="answer-row">
+                  <label for="e6b-answer-input">讀出答案：</label>
+                  <input id="e6b-answer-input" class="answer-input" type="number" step="0.5" placeholder="輸入數值" />
+                  <span id="e6b-answer-unit" class="unit-tag">NM</span>
+                </div>
+              </div>
+
+              <div class="ch-actions">
+                <button id="e6b-challenge-verify" class="primary-gold-btn" type="button">提交飛行計算</button>
+                <button id="e6b-challenge-hint-btn" class="outline-btn-sm" type="button">操作提示</button>
+                <button id="e6b-challenge-next" class="outline-btn-sm" type="button" hidden>下一任務 →</button>
+              </div>
+
+              <div id="e6b-challenge-hint" class="hint-panel" hidden></div>
+              <div id="e6b-challenge-feedback" class="feedback-panel" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>穿孔紙帶電傳打字機 — Teletype &amp; Punched Paper Tape</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="brand-badge">
+        <span class="brand-engraving">TELETYPE CORP. • MODEL 33 ASR • PUNCH &amp; OPTICAL READER</span>
+        <h1>穿孔紙帶電傳打字機</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" title="切換音效開關">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="muteBtnText">🔊 音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="功能切換">
+    <button id="tabDeckBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelDeck" type="button">
+      ⌨️ 電傳打字與光學讀帶機
+    </button>
+    <button id="tabGuideBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelGuide" type="button">
+      📖 紙帶編碼原理教學
+    </button>
+    <button id="tabQuizBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelQuiz" type="button">
+      🎯 光學讀孔解碼測驗
+    </button>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- ==================== TAB 1: TELETYPE DECK + PUNCHED TAPE + OPTICAL READER ==================== -->
+    <section id="panelDeck" class="tab-panel active" role="tabpanel" aria-labelledby="tabDeckBtn">
+      <!-- Top Control & Batch Punch Strip -->
+      <div class="chassis-card control-strip">
+        <div class="control-group">
+          <div class="metal-tag">PAPER TAPE FORMAT</div>
+          <div class="seg-switch" role="group" aria-label="紙帶編碼格式">
+            <button id="encAsciiBtn" class="seg-btn active" type="button">8-Bit ASCII（8孔+導孔）</button>
+            <button id="encBaudotBtn" class="seg-btn" type="button">5-Bit Baudot ITA2（5孔+導孔）</button>
+          </div>
+          <span id="encodingInfoTag" class="info-pill">標準 8 軌紙帶 • 權重 128..1</span>
+        </div>
+
+        <div class="batch-row">
+          <input id="batchInput" class="batch-input" type="text" maxlength="48" placeholder="輸入英文或數字（例如 HELLO 1963）按自動打孔…" aria-label="批次打孔文字" />
+          <button id="batchPunchBtn" class="olive-btn" type="button">⚡ 自動打孔</button>
+          <button id="clearTapeBtn" class="ghost-btn danger" type="button">✕ 清除紙帶</button>
+        </div>
+
+        <div class="preset-row">
+          <span class="preset-label">經典電文範例：</span>
+          <button class="preset-chip" type="button" data-text="HELLO WORLD">HELLO WORLD</button>
+          <button class="preset-chip" type="button" data-text="SOS 1963">SOS 1963</button>
+          <button class="preset-chip" type="button" data-text="APOLLO 11 OK">APOLLO 11 OK</button>
+          <button class="preset-chip" type="button" data-text="TTY-33 ASR">TTY-33 ASR</button>
+        </div>
+      </div>
+
+      <!-- Punched Paper Tape Chute & Optical Reader Bay -->
+      <div class="chassis-card tape-bay-card">
+        <div class="bay-header">
+          <div class="bay-title-wrap">
+            <div class="metal-tag dark">PUNCHED PAPER TAPE &amp; OPTICAL SENSOR</div>
+            <span id="tapeCountBadge" class="count-badge">0 欄紙帶</span>
+          </div>
+          <div id="tapeInspector" class="inspector-pill">
+            點擊任一紙帶欄位，可檢視各軌位元（Bit）與二進位權重
+          </div>
+        </div>
+
+        <!-- Optical Reader Sensor Bar + Bit LEDs -->
+        <div class="optical-console">
+          <div class="optical-controls">
+            <button id="feedReaderBtn" class="red-action-btn" type="button">▶ 餵入光學讀卡機</button>
+            <button id="pauseReaderBtn" class="ghost-btn" type="button" disabled>⏸ 暫停</button>
+            <select id="readerSpeedSelect" class="speed-select" aria-label="光學掃描速度">
+              <option value="420">慢速教學（約 2.4 字/秒）</option>
+              <option value="180" selected>標準 ASR-33（約 5.5 字/秒）</option>
+              <option value="85">高速光學讀帶（約 12 字/秒）</option>
+            </select>
+            <span id="readerStatusText" class="reader-status">光學讀頭待機中</span>
+          </div>
+          <div class="sensor-led-bank">
+            <span class="led-bank-label">OPTICAL BIT LEDs</span>
+            <div id="readerLeds" class="led-row" aria-label="光學讀頭位元偵測燈">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tape Chute Viewport -->
+        <div class="tape-chute">
+          <div id="tapeLegend" class="tape-legend" aria-hidden="true">
+            <!-- Populated by app.js -->
+          </div>
+          <div id="tapeScrollArea" class="tape-scroll-area">
+            <div id="opticalLaserBar" class="optical-laser-bar" aria-hidden="true">
+              <span class="laser-tag">READ HEAD</span>
+            </div>
+            <svg id="tapeStripSvg" class="tape-svg" role="img" aria-label="穿孔紙帶視覺條"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Split: Green-bar Teletype Printout + Mechanical Round-Keycap Keyboard -->
+      <div class="lower-grid">
+        <!-- Green-bar Fanfold Printout -->
+        <div class="chassis-card printout-card">
+          <div class="bay-header">
+            <div class="bay-title-wrap">
+              <div class="metal-tag">GREEN-BAR PRINTOUT • 還原報表紙</div>
+              <span id="printoutColDisplay" class="col-pill">COL 00 / 32</span>
+              <span id="bellLamp" class="bell-pill">🔔 BELL</span>
+            </div>
+            <button id="clearPaperBtn" class="ghost-btn small" type="button">撕去報表紙</button>
+          </div>
+          <div class="tractor-frame">
+            <div class="tractor-holes left" aria-hidden="true"></div>
+            <div id="printoutPaper" class="greenbar-paper" aria-live="polite"></div>
+            <div class="tractor-holes right" aria-hidden="true"></div>
+          </div>
+          <p class="printout-hint">
+            💡 按下 <strong>▶ 餵入光學讀卡機</strong>，紙帶將滑過紅色光學掃描感測條，逐字還原並列印於綠白相間報表紙（滿 32 欄或按 CR 將敲響清脆金屬歸位鈴 <strong>DING!</strong>）。
+          </p>
+        </div>
+
+        <!-- Mechanical Model 33 ASR Keyboard -->
+        <div class="chassis-card keyboard-card">
+          <div class="bay-header">
+            <div class="metal-tag dark">MODEL 33 MECHANICAL KEYBOARD</div>
+            <span class="kbd-tip">可直接用電腦鍵盤打字或點擊圓形鍵帽</span>
+          </div>
+          <div id="teletypeKeyboard" class="tty-keyboard" role="group" aria-label="電傳打字機鍵盤">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ENCODING PRINCIPLE GUIDE ==================== -->
+    <section id="panelGuide" class="tab-panel" role="tabpanel" aria-labelledby="tabGuideBtn">
+      <div class="guide-layout">
+        <!-- Interactive Bit Punch Sandbox -->
+        <div class="chassis-card sandbox-card">
+          <div class="bay-header">
+            <div class="metal-tag">INTERACTIVE PUNCH SANDBOX • 動手打孔實驗台</div>
+            <button id="sandboxResetBtn" class="ghost-btn small" type="button">↺ 清空孔位</button>
+          </div>
+          <p class="sandbox-desc">
+            點擊下方紙帶上的<strong>白色未穿孔圓點</strong>即可手動「打孔（1）」或「補孔（0）」，立即觀察 8 位元二進位權重（<code>128 + 64 + 32 + 16 + 8 + 4 + 2 + 1</code>）如何拼出一個 ASCII 字元！
+          </p>
+
+          <div class="sandbox-presets">
+            <span>快速載入範例：</span>
+            <button class="preset-chip" type="button" data-sandbox-char="A">A (65)</button>
+            <button class="preset-chip" type="button" data-sandbox-char="Z">Z (90)</button>
+            <button class="preset-chip" type="button" data-sandbox-char="7">7 (55)</button>
+            <button class="preset-chip" type="button" data-sandbox-char=" ">SPACE (32)</button>
+            <button class="preset-chip" type="button" data-sandbox-char="DEL">RUBOUT/DEL (127)</button>
+          </div>
+
+          <div class="sandbox-stage">
+            <div id="sandboxPins" class="sandbox-tape-col" aria-label="互動式 8 位元單欄紙帶">
+              <!-- Populated by app.js -->
+            </div>
+            <div class="sandbox-readout">
+              <div class="read-metric">
+                <span class="rm-label">十進位加總 DEC</span>
+                <strong id="sandboxDec" class="rm-val">65</strong>
+              </div>
+              <div class="read-metric">
+                <span class="rm-label">二進位 BINARY</span>
+                <strong id="sandboxBin" class="rm-val mono">01000001</strong>
+              </div>
+              <div class="read-metric">
+                <span class="rm-label">十六進位 HEX</span>
+                <strong id="sandboxHex" class="rm-val mono">0x41</strong>
+              </div>
+              <div class="read-metric highlight">
+                <span class="rm-label">對應 ASCII 字元</span>
+                <strong id="sandboxChar" class="rm-val char-big">A</strong>
+              </div>
+              <div id="sandboxNote" class="sandbox-note">
+                64 + 1 = 65 → 大寫英文字母 A！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Educational Cards -->
+        <div class="guide-cards-col">
+          <article class="chassis-card edu-card">
+            <div class="metal-tag dark">01 • 齒輪導孔 SPROCKET HOLE</div>
+            <h3>為什麼那排較小的孔偏在一側，而不是正中間？</h3>
+            <p>
+              在 8-Bit ASCII 紙帶上，較小的<strong>齒輪導孔（Sprocket Feed Hole）</strong>刻意安排在「左 5 軌、右 3 軌」（<code>b7 b6 b5 b4 b3 • b2 b1 b0</code>）的不對稱位置！
+            </p>
+            <ul>
+              <li><strong>機械牽引與時脈同步：</strong>齒輪卡進導孔拉動紙帶，同時告訴光學感測器「現在正對準一整欄」。</li>
+              <li><strong>防呆設計：</strong>只要工程師不小心把紙帶上下反裝，3 軌與 5 軌立刻無法對齊，避免讀出整捲亂碼！</li>
+            </ul>
+          </article>
+
+          <article class="chassis-card edu-card">
+            <div class="metal-tag dark">02 • 5-BIT BAUDOT ITA2 換檔魔法</div>
+            <h3>只有 5 個孔（32 種組合）怎麼裝下字母與數字？</h3>
+            <p>
+              1930 年代的電報系統為了省紙又省傳輸時間，採用 <strong>5 位元鮑多碼（Baudot ITA2）</strong>。因為 <code>2⁵ = 32</code> 裝不下 26 字母 + 10 數字，於是發明了兩個特殊換檔碼：
+            </p>
+            <ul>
+              <li><code>11111 (LTRS)</code>：切換至字母模式（A–Z）</li>
+              <li><code>11011 (FIGS)</code>：切換至數字與符號模式（0–9、標點、響鈴）</li>
+            </ul>
+            <p>你可以在第一頁切換成「5-Bit Baudot」輸入 <code>SOS 1963</code>，親眼看到機器自動插入 <code>FIGS</code> 換檔欄！</p>
+          </article>
+
+          <article class="chassis-card edu-card">
+            <div class="metal-tag dark">03 • 為什麼 DEL (刪除鍵) 是全打孔？</div>
+            <h3>紙帶打錯字又不能用立可白，怎麼辦？</h3>
+            <p>
+              早期沒有「把洞補回去」的技術！當打字員按錯字時，會按下 <strong>RUBOUT / DEL（二進位 <code>11111111</code> 或 <code>01111111</code>）</strong>，把該欄剩下的紙全部打成洞。光學讀帶機看到全孔欄位時便會直接略過它——這正是今日 ASCII 碼表中 <strong>127 號是 DEL</strong> 的歷史由來！
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: OPTICAL HOLE DECODER QUIZ ==================== -->
+    <section id="panelQuiz" class="tab-panel" role="tabpanel" aria-labelledby="tabQuizBtn">
+      <div class="chassis-card quiz-card">
+        <div class="quiz-top">
+          <div class="seg-switch" role="group" aria-label="測驗難度">
+            <button id="quizModeSingleBtn" class="seg-btn active" type="button">單字解讀（初級 A–Z）</button>
+            <button id="quizModeWordBtn" class="seg-btn" type="button">電報單字破譯（進階 3–4 字）</button>
+          </div>
+          <div class="quiz-stats">
+            <div class="q-stat"><span>分數</span><strong id="quizScore">0</strong></div>
+            <div class="q-stat"><span>連勝</span><strong id="quizStreak">0</strong></div>
+            <div class="q-stat"><span>準確率</span><strong id="quizAcc">0%</strong></div>
+            <div class="q-stat"><span>最高分</span><strong id="quizBest">0</strong></div>
+          </div>
+        </div>
+
+        <div class="quiz-prompt-head">
+          <h2>請像 1960 年代機房工程師一樣，肉眼判讀下方 8-Bit ASCII 穿孔紙帶！</h2>
+          <button id="quizHintToggleBtn" class="ghost-btn small" type="button">💡 顯示 ASCII 速查提示</button>
+        </div>
+
+        <div id="quizHintBox" class="quiz-hint-box hidden">
+          <strong>速算秘訣：</strong> 大寫英文字母 <code>A = 65 (64+1)</code>、<code>B = 66 (64+2)</code> … <code>Z = 90 (64+16+8+2)</code>！<br />
+          也就是說，看到 <strong>64 軌（b6）有打孔</strong> 時，直接把其餘孔位的數字相加：<code>1=A, 2=B, 3=C, 4=D, 5=E, 6=F, 7=G, 8=H, 9=I, 10=J, 11=K, 12=L, 13=M, 14=N, 15=O, 16=P, 17=Q, 18=R, 19=S, 20=T, 21=U, 22=V, 23=W, 24=X, 25=Y, 26=Z</code>！
+        </div>
+
+        <div class="quiz-tape-stage">
+          <svg id="quizTapeDisplay" class="quiz-tape-svg" role="img" aria-label="解碼測驗紙帶題目"></svg>
+        </div>
+
+        <!-- Single-letter multiple choice -->
+        <div id="quizChoices" class="quiz-choices">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Direct typing input (works in both modes, primary in Word mode) -->
+        <div id="quizInputWrap" class="quiz-input-wrap">
+          <input id="quizAnswerInput" class="quiz-input" type="text" maxlength="6" autocomplete="off" placeholder="輸入解讀出的英文字母或單字…" aria-label="輸入解碼答案" />
+          <button id="quizSubmitBtn" class="olive-btn" type="button">✓ 送出判讀</button>
+          <button id="quizNextBtn" class="ghost-btn" type="button">下一題 →</button>
+        </div>
+
+        <div id="quizFeedback" class="quiz-feedback" aria-live="polite">
+          觀察黑色穿孔的位置並加總權重，選出或輸入對應的英文字母！
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    純靜態離線模擬 • Web Audio API 即時合成電傳擊鍵打孔聲、金屬歸位鈴 DING! 與光學讀帶脈衝音
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simon Says 聲光記憶 PCB — Classic 1978 Memory Game</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workbench-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="topbar-title">
+        <h1>Simon Says 聲光記憶 PCB</h1>
+        <span class="pro-tag">1978 EDITION</span>
+      </div>
+      <button id="muteBtn" class="icon-pill" type="button" aria-pressed="false" aria-label="切換靜音">
+        <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="muteLabel">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container simon-layout">
+    <!-- Left Column: Square Black & ENIG Gold PCB Hardware Device -->
+    <section class="pcb-stage" aria-label="Simon Says 聲光記憶 PCB 硬體主機">
+      <div id="pcbBoard" class="simon-pcb-board">
+        <!-- 4 Corner ENIG Gold Mounting Holes -->
+        <span class="mount-hole tl" aria-hidden="true"></span>
+        <span class="mount-hole tr" aria-hidden="true"></span>
+        <span class="mount-hole bl" aria-hidden="true"></span>
+        <span class="mount-hole br" aria-hidden="true"></span>
+
+        <!-- Top PCB Silkscreen Header -->
+        <div class="pcb-top-silk">
+          <div class="silk-left">
+            <span id="powerLed" class="smd-led power-led" aria-hidden="true"></span>
+            <span class="silk-brand">SIMON-78 MEMORY CORE</span>
+            <span class="silk-rev">| REV 1.4</span>
+          </div>
+          <span id="modeSilkBadge" class="mode-silk-badge">CLASSIC</span>
+        </div>
+
+        <!-- Central Circular 4-Quadrant Glowing Pad Array -->
+        <div class="simon-ring-stage">
+          <svg id="simonSvg" class="simon-svg" viewBox="0 0 500 500" role="group" aria-label="四象限聲光記憶按鍵盤">
+            <defs>
+              <!-- Pad Radial Gradients (Base & Lit States) -->
+              <radialGradient id="gradGreen" cx="35%" cy="35%" r="72%">
+                <stop offset="0%" stop-color="#1d7c4a" />
+                <stop offset="65%" stop-color="#0f4c2d" />
+                <stop offset="100%" stop-color="#082a18" />
+              </radialGradient>
+              <radialGradient id="gradGreenLit" cx="40%" cy="40%" r="68%">
+                <stop offset="0%" stop-color="#caffdf" />
+                <stop offset="40%" stop-color="#22ff7a" />
+                <stop offset="100%" stop-color="#0ea64d" />
+              </radialGradient>
+
+              <radialGradient id="gradRed" cx="65%" cy="35%" r="72%">
+                <stop offset="0%" stop-color="#8b2029" />
+                <stop offset="65%" stop-color="#561118" />
+                <stop offset="100%" stop-color="#31080c" />
+              </radialGradient>
+              <radialGradient id="gradRedLit" cx="60%" cy="40%" r="68%">
+                <stop offset="0%" stop-color="#ffd5d8" />
+                <stop offset="40%" stop-color="#ff3b4e" />
+                <stop offset="100%" stop-color="#c21226" />
+              </radialGradient>
+
+              <radialGradient id="gradYellow" cx="35%" cy="65%" r="72%">
+                <stop offset="0%" stop-color="#8c6812" />
+                <stop offset="65%" stop-color="#573e08" />
+                <stop offset="100%" stop-color="#312203" />
+              </radialGradient>
+              <radialGradient id="gradYellowLit" cx="40%" cy="60%" r="68%">
+                <stop offset="0%" stop-color="#fff8cc" />
+                <stop offset="40%" stop-color="#ffd43b" />
+                <stop offset="100%" stop-color="#d49307" />
+              </radialGradient>
+
+              <radialGradient id="gradBlue" cx="65%" cy="65%" r="72%">
+                <stop offset="0%" stop-color="#1a4e8c" />
+                <stop offset="65%" stop-color="#0f3059" />
+                <stop offset="100%" stop-color="#081a33" />
+              </radialGradient>
+              <radialGradient id="gradBlueLit" cx="60%" cy="60%" r="68%">
+                <stop offset="0%" stop-color="#d9f0ff" />
+                <stop offset="40%" stop-color="#3b9eff" />
+                <stop offset="100%" stop-color="#0d64c7" />
+              </radialGradient>
+
+              <linearGradient id="goldBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7e2a0" />
+                <stop offset="50%" stop-color="#b88824" />
+                <stop offset="100%" stop-color="#f2d684" />
+              </linearGradient>
+
+              <filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Decorative PCB Radial Copper Traces -->
+            <g class="pcb-bg-traces" fill="none" stroke="rgba(232,196,104,0.18)" stroke-width="1.5">
+              <path d="M 18 46 H 78 L 106 74" />
+              <path d="M 18 60 H 68 L 96 88" />
+              <path d="M 482 46 H 422 L 394 74" />
+              <path d="M 482 60 H 432 L 404 88" />
+              <path d="M 18 454 H 78 L 106 426" />
+              <path d="M 482 454 H 422 L 394 426" />
+              <circle cx="78" cy="46" r="3" fill="rgba(232,196,104,0.34)" />
+              <circle cx="422" cy="46" r="3" fill="rgba(232,196,104,0.34)" />
+              <circle cx="78" cy="454" r="3" fill="rgba(232,196,104,0.34)" />
+              <circle cx="422" cy="454" r="3" fill="rgba(232,196,104,0.34)" />
+            </g>
+
+            <!-- Outer Brushed Gold PCB Ring -->
+            <circle cx="250" cy="250" r="228" fill="#06080d" stroke="url(#goldBezel)" stroke-width="2.6" />
+            <circle cx="250" cy="250" r="207" fill="#05070b" stroke="rgba(232,196,104,0.22)" stroke-width="1.2" />
+
+            <!-- Outer Glowing Copper Trace Halo Segments (Light up with matching quadrant!) -->
+            <path id="halo0" class="trace-halo halo-green" d="M 34.5 236 A 216 216 0 0 1 236 34.5" />
+            <path id="halo1" class="trace-halo halo-red" d="M 264 34.5 A 216 216 0 0 1 465.5 236" />
+            <path id="halo2" class="trace-halo halo-yellow" d="M 236 465.5 A 216 216 0 0 1 34.5 264" />
+            <path id="halo3" class="trace-halo halo-blue" d="M 465.5 264 A 216 216 0 0 1 264 465.5" />
+
+            <!-- 4 Interactive Quadrant Pads -->
+            <!-- Pad 0: Top-Left Emerald Green (G4 · 392 Hz) -->
+            <g id="pad0" class="simon-pad pad-green" data-pad="0" role="button" tabindex="0" aria-label="翡翠綠按鍵 G4 392Hz 快捷鍵 Q 或上鍵">
+              <path class="pad-shape" d="M 52.2 241 A 198 198 0 0 1 241 52.2 L 241 146.4 A 104 104 0 0 0 146.4 241 Z" />
+              <text class="pad-key" x="142" y="138" text-anchor="middle">Q · ↑</text>
+              <text class="pad-note" x="142" y="159" text-anchor="middle">G4 · 392Hz</text>
+            </g>
+
+            <!-- Pad 1: Top-Right Ruby Red (E4 · 329.6 Hz) -->
+            <g id="pad1" class="simon-pad pad-red" data-pad="1" role="button" tabindex="0" aria-label="紅寶石按鍵 E4 329.6Hz 快捷鍵 W 或右鍵">
+              <path class="pad-shape" d="M 259 52.2 A 198 198 0 0 1 447.8 241 L 353.6 241 A 104 104 0 0 0 259 146.4 Z" />
+              <text class="pad-key" x="358" y="138" text-anchor="middle">W · →</text>
+              <text class="pad-note" x="358" y="159" text-anchor="middle">E4 · 330Hz</text>
+            </g>
+
+            <!-- Pad 2: Bottom-Left Amber Yellow (C4 · 261.6 Hz) -->
+            <g id="pad2" class="simon-pad pad-yellow" data-pad="2" role="button" tabindex="0" aria-label="琥珀黃按鍵 C4 261.6Hz 快捷鍵 A 或左鍵">
+              <path class="pad-shape" d="M 241 447.8 A 198 198 0 0 1 52.2 259 L 146.4 259 A 104 104 0 0 0 241 353.6 Z" />
+              <text class="pad-key" x="142" y="346" text-anchor="middle">A · ←</text>
+              <text class="pad-note" x="142" y="367" text-anchor="middle">C4 · 262Hz</text>
+            </g>
+
+            <!-- Pad 3: Bottom-Right Cobalt Blue (C5 · 523.3 Hz) -->
+            <g id="pad3" class="simon-pad pad-blue" data-pad="3" role="button" tabindex="0" aria-label="鈷藍按鍵 C5 523.3Hz 快捷鍵 S 或下鍵">
+              <path class="pad-shape" d="M 447.8 259 A 198 198 0 0 1 259 447.8 L 259 353.6 A 104 104 0 0 0 353.6 259 Z" />
+              <text class="pad-key" x="358" y="346" text-anchor="middle">S · ↓</text>
+              <text class="pad-note" x="358" y="367" text-anchor="middle">C5 · 523Hz</text>
+            </g>
+          </svg>
+
+          <!-- Center Brushed-Gold PCB Hub -->
+          <div class="center-hub">
+            <div class="hub-brand">SIMON 1978</div>
+            <div class="hub-readouts">
+              <div class="led-screen">
+                <span class="led-title">LEVEL</span>
+                <span id="levelDisplay" class="led-digits">00</span>
+              </div>
+              <div class="led-screen">
+                <span class="led-title">BEST</span>
+                <span id="bestDisplay" class="led-digits is-gold">00</span>
+              </div>
+            </div>
+            <button id="startBtn" class="hub-start-btn" type="button">
+              <span id="statusLed" class="hub-led" aria-hidden="true"></span>
+              <span id="startBtnText">START</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Banner & Live Progress Pips -->
+        <div class="pcb-status-bar">
+          <div id="statusBanner" class="status-banner" aria-live="polite">
+            按下中央 START 鍵開始聲光記憶挑戰！
+          </div>
+          <div id="progressPips" class="progress-pips" aria-label="本回合輸入進度"></div>
+        </div>
+
+        <!-- Bottom PCB Silkscreen Footnote -->
+        <div class="pcb-bottom-silk">
+          <span>U1: SIMON-LOGIC · OSC: 32.768KHz</span>
+          <span>KEYS: Q / W / A / S · ARROWS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Modes, Free Play Recorder, History & Memory Guide -->
+    <section class="control-column" aria-label="遊戲模式、回合紀錄與記憶教學">
+      <!-- Mode Selector Panel -->
+      <div class="panel-card">
+        <div class="card-head">
+          <h2>選擇遊戲模式（4 種玩法）</h2>
+          <span class="card-sub">切換模式立即生效</span>
+        </div>
+
+        <div id="modeGrid" class="mode-grid" role="radiogroup" aria-label="Simon 遊戲模式">
+          <button class="mode-btn is-active" type="button" data-mode="classic" aria-checked="true" role="radio">
+            <span class="mode-icon">♾️</span>
+            <span class="mode-info">
+              <strong>經典無盡模式</strong>
+              <small>每回合 +1 音符並逐步加速</small>
+            </span>
+          </button>
+
+          <button class="mode-btn" type="button" data-mode="reverse" aria-checked="false" role="radio">
+            <span class="mode-icon">⇄</span>
+            <span class="mode-info">
+              <strong>倒序挑戰</strong>
+              <small>從最後一顆燈反推回第一顆！</small>
+            </span>
+          </button>
+
+          <button class="mode-btn" type="button" data-mode="turbo" aria-checked="false" role="radio">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-info">
+              <strong>極速閃電</strong>
+              <small>高速短閃光，極限反應測試</small>
+            </span>
+          </button>
+
+          <button class="mode-btn" type="button" data-mode="freeplay" aria-checked="false" role="radio">
+            <span class="mode-icon">🎹</span>
+            <span class="mode-info">
+              <strong>自由彈奏與錄音</strong>
+              <small>自由創作四音旋律並一鍵回放</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Free Play Studio Bar (Visible only in Free Play mode) -->
+        <div id="freeplayPanel" class="freeplay-panel" hidden>
+          <div class="freeplay-actions">
+            <button id="recordBtn" class="pcb-action-btn" type="button">⏺ 開始錄音</button>
+            <button id="replayBtn" class="pcb-action-btn gold-btn" type="button" disabled>▶ 回放旋律</button>
+            <button id="clearRecBtn" class="pcb-action-btn" type="button" disabled>🗑 清空</button>
+          </div>
+
+          <div class="demo-melodies">
+            <span class="demo-label">範本旋律試聽：</span>
+            <button id="demoFanfareBtn" class="mini-chip-btn" type="button">開場號角</button>
+            <button id="demoArcadeBtn" class="mini-chip-btn" type="button">過關跳躍</button>
+            <button id="demoBounceBtn" class="mini-chip-btn" type="button">快樂四音</button>
+          </div>
+
+          <div id="freeplayStrip" class="freeplay-strip">
+            <span class="empty-hint">直接敲擊 PCB 四象限或按 Q/W/A/S 彈奏；開啟「開始錄音」可記下你的旋律！</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Round History & Memory Guide Tabs -->
+      <div class="panel-card">
+        <div class="sub-tabs" role="tablist" aria-label="紀錄與教學分頁">
+          <button id="tabHistory" class="sub-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panelHistory">
+            📜 即時回合紀錄
+          </button>
+          <button id="tabGuide" class="sub-tab" type="button" role="tab" aria-selected="false" aria-controls="panelGuide">
+            🧠 規則與記憶技巧教學
+          </button>
+        </div>
+
+        <!-- Tab 1: Live Round History -->
+        <div id="panelHistory" class="sub-panel" role="tabpanel" aria-labelledby="tabHistory">
+          <div class="history-summary">
+            <div class="mini-stat">
+              <span>目前模式最高分</span>
+              <strong id="modeBestStat">0 關</strong>
+            </div>
+            <div class="mini-stat">
+              <span>本局累積連按</span>
+              <strong id="totalHitsStat">0 次</strong>
+            </div>
+            <div class="mini-stat">
+              <span>提示規則</span>
+              <strong id="ruleShortStat">依序重複</strong>
+            </div>
+          </div>
+
+          <div id="historyList" class="history-list">
+            <div class="empty-history">
+              尚無回合紀錄。按下 START 挑戰第一關後，每次過關或失誤的序列都會記錄於此供你檢討復盤！
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Interactive Rules & Memory Guide -->
+        <div id="panelGuide" class="sub-panel" role="tabpanel" aria-labelledby="tabGuide" hidden>
+          <div class="guide-section">
+            <h3>1. 聽覺記憶法：C 大調分解和弦</h3>
+            <p>1978 年原版 Simon 的設計精髓，是把四顆按鍵調成和諧的 <strong>C 大調主三和弦</strong>。閉上眼睛也能靠「高低音旋律」記住順序！點擊下方音符試聽並亮燈：</p>
+            <div class="pitch-audition-row">
+              <button class="pitch-btn is-yellow" type="button" data-audition="2">C4 低音 (A)</button>
+              <button class="pitch-btn is-red" type="button" data-audition="1">E4 中音 (W)</button>
+              <button class="pitch-btn is-green" type="button" data-audition="0">G4 高音 (Q)</button>
+              <button class="pitch-btn is-blue" type="button" data-audition="3">C5 高八度 (S)</button>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>2. 分組記憶法（Chunking）</h3>
+            <p>人類短期記憶約只能存 5–7 個零散項目，但只要把長序列拆成 <strong>3～4 顆一組的小旋律</strong>（例如「綠-紅-藍」＋「黃-黃-綠」），就能輕鬆突破 15 關以上！</p>
+          </div>
+
+          <div class="guide-section">
+            <h3>3. 空間幾何與倒序心法</h3>
+            <p>觀察燈號時，在腦中畫出「對角線、順時針、L 字型」路徑。挑戰 <strong>倒序模式（Reverse）</strong> 時，建議用「最後一顆燈當錨點」，默唸成一組 3 音短句再倒著唱回來。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

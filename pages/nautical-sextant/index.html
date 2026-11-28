@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>航海六分儀與天文定位儀 — Nautical Sextant</title>
+  <meta name="description" content="高擬真深海藍與復古黃銅航海六分儀模擬器，包含分割鏡水平儀望遠鏡、微調棘輪音效、格林威治天文鐘定位計算、互動原理教學與大航海尋島挑戰。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071222' stroke='%23d4a94e' stroke-width='2'/%3E%3Cpath d='M16 5 L25 22 A14 14 0 0 1 7 22 Z' fill='none' stroke='%23f3d58d' stroke-width='2'/%3E%3Cline x1='16' y1='6' x2='20' y2='24' stroke='%23d4a94e' stroke-width='2'/%3E%3Ccircle cx='16' cy='7' r='2' fill='%23f3d58d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ocean-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+
+      <div class="topbar-brand">
+        <span class="brass-badge">CELESTIAL NAV · 1759</span>
+        <h1>航海六分儀與天文定位儀</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="ocean-toggle" class="icon-pill" type="button" aria-pressed="false" title="切換海浪環境音">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+            <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+          </svg>
+          <span id="ocean-label">海浪音：關</span>
+        </button>
+
+        <button id="mute-toggle" class="icon-pill" type="button" aria-pressed="false" title="切換音效開關">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <span id="mute-label">音效開啟</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <!-- Left Column: Eyepiece + Brass Sextant + Micrometer Controls -->
+    <section class="instrument-column" aria-label="六分儀與望遠鏡觀測區">
+      <!-- Sight Mode Bar -->
+      <div class="card mode-strip">
+        <div class="segmented" role="group" aria-label="天體觀測模式">
+          <button id="mode-sun" class="seg-btn is-active" type="button">☀ 正午太陽觀測 (NOON SIGHT)</button>
+          <button id="mode-polaris" class="seg-btn" type="button">★ 夜間北極星 (POLARIS)</button>
+        </div>
+        <div id="lock-badge" class="lock-badge" role="status" aria-live="polite">
+          <span class="lock-dot"></span>
+          <span id="lock-badge-text">搜尋天體中…</span>
+        </div>
+      </div>
+
+      <!-- Dual Optical & Brass Hardware Deck -->
+      <div class="hardware-deck">
+        <!-- Split-Mirror Horizon Telescope View -->
+        <div class="card eyepiece-card">
+          <div class="card-head">
+            <div>
+              <h2>分割鏡水平望遠鏡</h2>
+              <p class="card-sub">SPLIT-MIRROR HORIZON GLASS · 左側真實海平線 / 右側反射天體</p>
+            </div>
+            <span id="eyepiece-ho-readout" class="mono-pill">Ho 45.0°</span>
+          </div>
+
+          <div class="eyepiece-stage">
+            <div id="eyepiece-shell" class="eyepiece-bezel" title="可上下拖曳目鏡畫面微調高度角">
+              <canvas id="eyepiece-canvas" width="320" height="320" aria-label="分割鏡水平望遠鏡即時畫面"></canvas>
+              <div class="eyepiece-ring-overlay" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <p id="eyepiece-hint" class="eyepiece-hint">轉動下方六分儀指標臂或微調鼓輪，讓太陽下緣輕觸中央水平線（誤差 ±0.4° 內即鎖定）。</p>
+        </div>
+
+        <!-- Interactive Brass Sextant SVG -->
+        <div class="card sextant-card">
+          <div class="card-head">
+            <div>
+              <h2>黃銅航海六分儀</h2>
+              <p class="card-sub">BRASS 60° ARC · 可直接拖曳指標臂調整高度角</p>
+            </div>
+            <span class="engraved-mark">LONDON · MARK IV</span>
+          </div>
+
+          <div class="sextant-stage">
+            <svg id="sextant-svg" class="sextant-svg" viewBox="0 0 380 350" role="img" aria-label="互動黃銅航海六分儀">
+              <defs>
+                <linearGradient id="brassMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7df9d" />
+                  <stop offset="35%" stop-color="#d8ac4e" />
+                  <stop offset="70%" stop-color="#9e7122" />
+                  <stop offset="100%" stop-color="#e7c36f" />
+                </linearGradient>
+                <linearGradient id="brassDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#8c631c" />
+                  <stop offset="50%" stop-color="#53380d" />
+                  <stop offset="100%" stop-color="#9f7426" />
+                </linearGradient>
+                <linearGradient id="silverScale" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#c9d0da" />
+                  <stop offset="50%" stop-color="#eef2f7" />
+                  <stop offset="100%" stop-color="#b8c1ce" />
+                </linearGradient>
+                <linearGradient id="ebonyWood" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2b1b12" />
+                  <stop offset="50%" stop-color="#4b2f1f" />
+                  <stop offset="100%" stop-color="#1b100a" />
+                </linearGradient>
+                <radialGradient id="pivotGlow" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#fff0c2" />
+                  <stop offset="55%" stop-color="#c89738" />
+                  <stop offset="100%" stop-color="#5f4010" />
+                </radialGradient>
+                <filter id="brassShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.55" />
+                </filter>
+              </defs>
+
+              <!-- Decorative compass rings behind sextant -->
+              <circle cx="190" cy="64" r="215" fill="none" stroke="rgba(212,169,78,0.08)" stroke-dasharray="4 6" />
+
+              <!-- Telescope Tube (left-to-right optical axis) -->
+              <g filter="url(#brassShadow)">
+                <rect x="46" y="138" width="96" height="22" rx="4" fill="url(#brassDark)" stroke="#f3d58d" stroke-width="1" />
+                <rect x="34" y="134" width="22" height="30" rx="3" fill="url(#brassMain)" stroke="#5c3f11" stroke-width="1" />
+                <rect x="132" y="141" width="24" height="16" rx="2" fill="url(#brassMain)" />
+                <text x="88" y="152" text-anchor="middle" fill="#f7df9d" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="1">TELESCOPE</text>
+              </g>
+
+              <!-- Main Brass Frame (60° Sector from Pivot 190, 64) -->
+              <g filter="url(#brassShadow)">
+                <!-- Left & Right Frame Arms -->
+                <path d="M 190 64 L 82 251 L 96 259 L 190 92 L 284 259 L 298 251 Z" fill="url(#brassMain)" stroke="#5d4010" stroke-width="1.2" />
+                <!-- Inner Structural Struts -->
+                <path d="M 190 78 L 190 278" stroke="url(#brassMain)" stroke-width="10" stroke-linecap="round" />
+                <path d="M 134 166 Q 190 198 246 166" fill="none" stroke="url(#brassMain)" stroke-width="9" stroke-linecap="round" />
+                <path d="M 114 208 Q 190 245 266 208" fill="none" stroke="url(#brassDark)" stroke-width="6" stroke-linecap="round" />
+
+                <!-- Ebony Handle on right strut -->
+                <path d="M 250 132 L 286 154 L 274 174 L 238 152 Z" fill="url(#ebonyWood)" stroke="#c89738" stroke-width="1.2" />
+
+                <!-- Horizon Mirror Housing -->
+                <g transform="translate(138, 134) rotate(-25)">
+                  <rect x="-8" y="-12" width="16" height="24" rx="2" fill="url(#brassDark)" stroke="#f3d58d" stroke-width="1" />
+                  <rect x="-5" y="-9" width="10" height="18" fill="#7dd3fc" opacity="0.45" />
+                </g>
+
+                <!-- Sun Shade Glass Filters -->
+                <g transform="translate(166, 114) rotate(22)">
+                  <rect x="-10" y="-5" width="20" height="10" rx="2" fill="#991b1b" stroke="#d4a94e" stroke-width="1" opacity="0.88" />
+                </g>
+                <g transform="translate(154, 126) rotate(22)">
+                  <rect x="-9" y="-4" width="18" height="8" rx="2" fill="#065f46" stroke="#d4a94e" stroke-width="1" opacity="0.85" />
+                </g>
+
+                <!-- Curved Brass Limb Arc (radius 224 around 190,64 from +32° to -32° relative to down) -->
+                <path d="M 70 256 A 226 226 0 0 0 310 256 L 296 278 A 252 252 0 0 1 84 278 Z" fill="url(#brassMain)" stroke="#5c3f11" stroke-width="1.4" />
+                <!-- Silver Engraved Degree Scale Band -->
+                <path d="M 78 263 A 234 234 0 0 0 302 263 L 295 274 A 246 246 0 0 1 85 274 Z" fill="url(#silverScale)" stroke="#6b7280" stroke-width="0.7" />
+              </g>
+
+              <!-- Dynamic Engraved Degree Ticks (populated by JS) -->
+              <g id="sextant-arc-ticks"></g>
+
+              <!-- Movable Index Arm rotating around Pivot (190, 64) -->
+              <g id="sextant-index-arm" class="index-arm" transform="rotate(0 190 64)">
+                <!-- Main Brass Arm -->
+                <path d="M 183 64 L 197 64 L 201 286 L 179 286 Z" fill="url(#brassMain)" stroke="#53380d" stroke-width="1.2" filter="url(#brassShadow)" />
+                <line x1="190" y1="86" x2="190" y2="255" stroke="#5c3f11" stroke-width="1.5" opacity="0.55" />
+
+                <!-- Vernier Readout Plate & Clamp -->
+                <rect x="169" y="256" width="42" height="32" rx="4" fill="url(#brassDark)" stroke="#f7df9d" stroke-width="1.3" />
+                <rect x="174" y="261" width="32" height="14" rx="2" fill="#0b1525" stroke="#d4a94e" stroke-width="0.8" />
+                <text id="sextant-vernier-text" x="190" y="271.5" text-anchor="middle" fill="#f7df9d" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">45.0°</text>
+                <!-- Pointer arrow on arc -->
+                <polygon points="190,255 186,261 194,261" fill="#ef4444" />
+
+                <!-- Micrometer Drum attached to clamp -->
+                <g id="sextant-pivot-handle">
+                  <rect x="211" y="264" width="22" height="16" rx="3" fill="url(#brassMain)" stroke="#53380d" stroke-width="1" />
+                  <line x1="216" y1="264" x2="216" y2="280" stroke="#53380d" stroke-width="1" />
+                  <line x1="221" y1="264" x2="221" y2="280" stroke="#53380d" stroke-width="1" />
+                  <line x1="226" y1="264" x2="226" y2="280" stroke="#53380d" stroke-width="1" />
+                  <!-- Interactive grab grip -->
+                  <circle cx="190" cy="296" r="9" fill="url(#pivotGlow)" stroke="#f7df9d" stroke-width="1.4" />
+                  <circle cx="190" cy="296" r="3" fill="#0b1525" />
+                </g>
+
+                <!-- Index Mirror mounted on Pivot -->
+                <rect x="174" y="54" width="32" height="20" rx="3" fill="url(#brassDark)" stroke="#f7df9d" stroke-width="1.2" />
+                <rect x="178" y="58" width="24" height="12" rx="1.5" fill="#bae6fd" opacity="0.55" />
+              </g>
+
+              <!-- Top Pivot Cap -->
+              <circle cx="190" cy="64" r="14" fill="url(#pivotGlow)" stroke="#53380d" stroke-width="1.5" />
+              <circle cx="190" cy="64" r="5" fill="#3a2508" stroke="#f7df9d" stroke-width="1" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precision Micrometer Drum & Altitude Controls -->
+      <div class="card control-deck">
+        <div class="control-top-row">
+          <div class="readout-group">
+            <span class="micro-label">觀測高度角 OBSERVED ALTITUDE (Ho)</span>
+            <div class="readout-values">
+              <strong id="ho-deg-display" class="gold-mono">45.0°</strong>
+              <span id="ho-dms-display" class="sub-mono">45° 00.0'</span>
+            </div>
+          </div>
+
+          <div class="fine-buttons" role="group" aria-label="高度角微調按鈕">
+            <button id="btn-m5" class="brass-btn" type="button">-5°</button>
+            <button id="btn-m1" class="brass-btn" type="button">-1°</button>
+            <button id="btn-m01" class="brass-btn is-fine" type="button">-0.1°</button>
+            <button id="btn-p01" class="brass-btn is-fine" type="button">+0.1°</button>
+            <button id="btn-p1" class="brass-btn" type="button">+1°</button>
+            <button id="btn-p5" class="brass-btn" type="button">+5°</button>
+          </div>
+        </div>
+
+        <div class="slider-drum-grid">
+          <div class="coarse-slider-wrap">
+            <div class="slider-labels">
+              <span>粗調指標臂 (0° – 90°)</span>
+              <span>拖曳滑桿快速定位</span>
+            </div>
+            <input id="altitude-slider" class="brass-range" type="range" min="0" max="90" step="0.1" value="45.0" aria-label="六分儀高度角滑桿" />
+          </div>
+
+          <div class="drum-wrap">
+            <div class="slider-labels">
+              <span>微調鼓輪 MICROMETER DRUM</span>
+              <span>左右拖曳精細微調</span>
+            </div>
+            <div id="micrometer-drum" class="micrometer-drum" tabindex="0" role="slider" aria-label="微調鼓輪" aria-valuemin="0" aria-valuemax="90" aria-valuenow="45">
+              <div id="micrometer-ticks" class="micrometer-ticks"></div>
+              <div class="micrometer-center-mark" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Nautical Chart + Tabs (Calculator / Guide / Missions) -->
+    <aside class="nav-column" aria-label="海圖與天文定位儀表板">
+      <!-- Live Nautical Chart Card -->
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>大航海海圖定位</h2>
+            <p class="card-sub">NAUTICAL CHART · 即時經緯度交會準星</p>
+          </div>
+          <span id="chart-coords-overlay" class="mono-pill is-amber">25.0° N, 121.5° E</span>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="chart-svg" class="chart-svg" viewBox="0 0 480 240" role="img" aria-label="世界海圖與定位十字準星">
+            <defs>
+              <radialGradient id="oceanChartBg" cx="50%" cy="45%" r="70%">
+                <stop offset="0%" stop-color="#112744" />
+                <stop offset="100%" stop-color="#071324" />
+              </radialGradient>
+              <filter id="glowAmber" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect x="0" y="0" width="480" height="240" fill="url(#oceanChartBg)" />
+
+            <!-- Graticule Grid (Lon -180..180 -> x 0..480, Lat 90..-90 -> y 0..240) -->
+            <g stroke="rgba(212,169,78,0.16)" stroke-width="0.7">
+              <line x1="0" y1="40" x2="480" y2="40" />
+              <line x1="0" y1="80" x2="480" y2="80" />
+              <line x1="0" y1="120" x2="480" y2="120" stroke="rgba(243,213,141,0.38)" stroke-dasharray="4 3" />
+              <line x1="0" y1="160" x2="480" y2="160" />
+              <line x1="0" y1="200" x2="480" y2="200" />
+
+              <line x1="80" y1="0" x2="80" y2="240" />
+              <line x1="160" y1="0" x2="160" y2="240" />
+              <line x1="240" y1="0" x2="240" y2="240" stroke="rgba(243,213,141,0.38)" stroke-dasharray="4 3" />
+              <line x1="320" y1="0" x2="320" y2="240" />
+              <line x1="400" y1="0" x2="400" y2="240" />
+            </g>
+
+            <!-- Simplified Stylized Continents -->
+            <g fill="#1c344f" stroke="rgba(212,169,78,0.42)" stroke-width="0.9">
+              <!-- North America -->
+              <path d="M 38 42 L 74 34 L 118 38 L 146 58 L 136 82 L 115 96 L 106 112 L 94 106 L 86 90 L 66 78 L 46 60 Z" />
+              <!-- Greenland -->
+              <path d="M 164 16 L 194 14 L 204 32 L 184 44 L 166 34 Z" />
+              <!-- South America -->
+              <path d="M 122 114 L 146 118 L 172 138 L 168 168 L 148 198 L 134 210 L 128 182 L 124 146 Z" />
+              <!-- Europe -->
+              <path d="M 226 42 L 266 32 L 288 46 L 282 68 L 254 74 L 234 72 L 222 60 Z" />
+              <!-- Africa -->
+              <path d="M 222 80 L 266 80 L 296 102 L 294 134 L 274 176 L 254 178 L 242 138 L 218 112 Z" />
+              <!-- Asia -->
+              <path d="M 284 36 L 352 28 L 424 38 L 444 58 L 414 82 L 398 104 L 372 112 L 354 96 L 336 110 L 316 94 L 294 94 L 282 70 Z" />
+              <!-- Japan & Taiwan hints -->
+              <path d="M 418 72 L 426 68 L 428 80 L 420 84 Z" />
+              <ellipse cx="402" cy="88" rx="3" ry="5" />
+              <!-- Maritime SE Asia -->
+              <path d="M 380 120 L 416 124 L 418 134 L 382 130 Z" />
+              <!-- Australia -->
+              <path d="M 388 150 L 434 150 L 446 176 L 426 192 L 392 184 Z" />
+            </g>
+
+            <!-- Rhumb Compass Rose Decoration -->
+            <g transform="translate(52, 198)" opacity="0.55">
+              <circle cx="0" cy="0" r="18" fill="none" stroke="#d4a94e" stroke-width="0.8" />
+              <polygon points="0,-22 4,-4 22,0 4,4 0,22 -4,4 -22,0 -4,-4" fill="#d4a94e" opacity="0.65" />
+              <text x="0" y="-25" text-anchor="middle" fill="#f3d58d" font-size="7" font-family="Cinzel, serif">N</text>
+            </g>
+
+            <!-- Scale labels -->
+            <g fill="rgba(243,213,141,0.55)" font-family="JetBrains Mono, monospace" font-size="8">
+              <text x="6" y="117">0° EQ</text>
+              <text x="243" y="12">0° GMT</text>
+              <text x="6" y="43">60°N</text>
+              <text x="6" y="203">60°S</text>
+            </g>
+
+            <!-- Target Island Reveal Marker (shown after mission attempt) -->
+            <g id="chart-pin-target" visibility="hidden">
+              <circle cx="240" cy="120" r="11" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="1.5" />
+              <circle cx="240" cy="120" r="3.5" fill="#34d399" />
+              <text id="chart-island-label" x="240" y="104" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700" font-family="Noto Sans TC, sans-serif"></text>
+            </g>
+
+            <!-- Live Crosshair Marker -->
+            <g id="chart-crosshair" filter="url(#glowAmber)">
+              <line id="chart-lat-line" x1="0" y1="86" x2="480" y2="86" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7" />
+              <line id="chart-lon-line" x1="402" y1="0" x2="402" y2="240" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7" />
+              <g id="chart-pin-user" transform="translate(402, 86)">
+                <circle cx="0" cy="0" r="9" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.4" />
+                <circle cx="0" cy="0" r="2.8" fill="#fef08a" />
+              </g>
+            </g>
+          </svg>
+          <div id="chart-status-overlay" class="chart-caption">即時海圖標記：隨六分儀仰角與格林威治鐘同步更新</div>
+        </div>
+      </div>
+
+      <!-- Navigation Panel Tabs -->
+      <div class="card tabs-card">
+        <div class="tab-bar" role="tablist" aria-label="功能分頁">
+          <button id="tab-calc" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-calc">天文定位計算</button>
+          <button id="tab-guide" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-guide">定位原理教學</button>
+          <button id="tab-mission" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-mission">大航海尋島挑戰</button>
+        </div>
+
+        <!-- TAB 1: Astronomical Navigation Calculator -->
+        <div id="panel-calc" class="tab-panel is-active" role="tabpanel">
+          <div class="preset-row">
+            <span class="micro-label">快速海域情境</span>
+            <div class="preset-chips">
+              <button id="preset-taiwan" class="chip-btn" type="button">台灣海峽正午</button>
+              <button id="preset-hawaii" class="chip-btn" type="button">夏威夷水域</button>
+              <button id="preset-atlantic" class="chip-btn" type="button">百慕達夜航</button>
+              <button id="preset-capetown" class="chip-btn" type="button">好望角南半球</button>
+            </div>
+          </div>
+
+          <div class="calc-grid">
+            <!-- Declination Control (Sun Mode) -->
+            <div id="declination-row" class="calc-control-box">
+              <div class="calc-row-head">
+                <label for="declination-slider">太陽赤緯 SOLAR DECLINATION (Dec)</label>
+                <strong id="declination-val" class="gold-mono">+15.0°</strong>
+              </div>
+              <input id="declination-slider" class="brass-range" type="range" min="-23.5" max="23.5" step="0.5" value="15.0" />
+              <div id="hemi-row" class="hemi-row">
+                <span>觀測方位：</span>
+                <select id="hemi-select" class="brass-select" aria-label="太陽方位選擇">
+                  <option value="S">太陽在南方（北半球 / 標準公式）</option>
+                  <option value="N">太陽在北方（南半球 / 太陽偏北）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Greenwich Chronometer -->
+            <div class="calc-control-box chronometer-box">
+              <div class="chrono-header">
+                <svg class="chrono-dial" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#081322" stroke="#d4a94e" stroke-width="2.5" />
+                  <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(243,213,141,0.3)" stroke-width="1" stroke-dasharray="2 4" />
+                  <line id="chronometer-hand-h" x1="32" y1="32" x2="32" y2="17" stroke="#f3d58d" stroke-width="2.6" stroke-linecap="round" />
+                  <line id="chronometer-hand-m" x1="32" y1="32" x2="46" y2="32" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="32" cy="32" r="3" fill="#d4a94e" />
+                </svg>
+                <div class="chrono-info">
+                  <span class="micro-label">格林威治天文鐘 (當地正午時刻 UTC)</span>
+                  <strong id="chronometer-utc-display" class="gold-mono">03:54 UTC</strong>
+                  <span id="utc-diff-display" class="sub-mono">比格林威治早 +8.10 小時</span>
+                </div>
+              </div>
+              <input id="utc-slider" class="brass-range" type="range" min="0" max="1436" step="2" value="234" aria-label="格林威治時間 UTC 滑桿" />
+            </div>
+          </div>
+
+          <!-- Calculated Coordinates Readout -->
+          <div class="results-box">
+            <div class="result-cell">
+              <span class="micro-label">觀測仰角 Ho</span>
+              <strong id="calc-ho-val" class="result-num">80.0°</strong>
+            </div>
+            <div class="result-cell">
+              <span class="micro-label">計算緯度 LATITUDE</span>
+              <strong id="calc-lat-val" class="result-num is-emerald">25.0° N</strong>
+              <span id="calc-lat-formula" class="formula-note">90° - 80.0° + 15.0°</span>
+            </div>
+            <div class="result-cell">
+              <span class="micro-label">計算經度 LONGITUDE</span>
+              <strong id="calc-lon-val" class="result-num is-amber">121.5° E</strong>
+              <span id="calc-lon-formula" class="formula-note">(12:00 - 03:54) × 15°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Interactive 3-Step Celestial Navigation Guide -->
+        <div id="panel-guide" class="tab-panel" role="tabpanel">
+          <div class="guide-steps">
+            <article class="guide-card">
+              <div class="guide-num">01</div>
+              <div class="guide-body">
+                <h3>測高度角求緯度（Latitude）</h3>
+                <p>透過六分儀的雙面反射鏡，讓天體與海平線重疊，即可精準量測天體高度角 <code>Ho</code>。</p>
+                <ul>
+                  <li><strong>正午太陽觀測：</strong>太陽升至最高點時，套用公式 <code>緯度 = (90° − Ho) + 太陽赤緯(Dec)</code>。</li>
+                  <li><strong>夜間北極星觀測：</strong>北極星幾乎就在北天極上方，因此在北半球 <code>北緯 ≈ 北極星高度角 Ho</code>！</li>
+                </ul>
+                <button id="guide-demo-1" class="chip-btn is-gold" type="button">套用演示：夜間北極星測得北緯 35°</button>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-num">02</div>
+              <div class="guide-body">
+                <h3>比對格林威治鐘時差求經度（Longitude）</h3>
+                <p>地球每 24 小時自轉 360°，等於<strong>每小時轉動 15°</strong>（每 4 分鐘 1°）。</p>
+                <ul>
+                  <li>記錄船上「當地太陽正午（12:00）」瞬間，格林威治天文鐘顯示的 <code>UTC 時間</code>。</li>
+                  <li>公式：<code>經度 = (12.00 − UTC小時) × 15°</code>。若結果為正值代表<strong>東經 (E)</strong>，負值代表<strong>西經 (W)</strong>。</li>
+                </ul>
+                <button id="guide-demo-2" class="chip-btn is-gold" type="button">套用演示：04:00 UTC → 東經 120° E</button>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-num">03</div>
+              <div class="guide-body">
+                <h3>雙線交會標定海圖位置</h3>
+                <p>水平方向的<strong>緯線</strong>與垂直方向的<strong>經線</strong>在海圖上只會有唯一交點。18 世紀約翰·哈里森（John Harrison）發明航海精密天文鐘後，水手終於能同時鎖定經緯度，開啟精準遠洋航行時代！</p>
+                <button id="guide-demo-3" class="chip-btn is-gold" type="button">套用演示：正午太陽定位台灣基隆海域</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- TAB 3: Maritime Island-Finding Missions -->
+        <div id="panel-mission" class="tab-panel" role="tabpanel">
+          <div class="mission-header-bar">
+            <div>
+              <span class="micro-label">大航海尋島挑戰進度</span>
+              <strong id="mission-completed-count" class="gold-mono">0 / 4 座島嶼已發現</strong>
+            </div>
+            <div class="score-pill">航行積分：<strong id="mission-score">0</strong></div>
+          </div>
+
+          <div id="mission-list" class="mission-selector" role="group" aria-label="選擇航海任務"></div>
+
+          <div id="mission-active-card" class="mission-card">
+            <h3 id="mission-title">任務一：福爾摩沙黑潮迷霧</h3>
+            <p id="mission-desc" class="mission-desc"></p>
+
+            <div class="mission-brief-grid">
+              <div class="brief-item">
+                <span>觀測模式</span>
+                <strong id="mission-brief-mode">正午太陽</strong>
+              </div>
+              <div class="brief-item">
+                <span>太陽赤緯 Dec</span>
+                <strong id="mission-brief-dec">+15.0°</strong>
+              </div>
+              <div class="brief-item">
+                <span>當地正午 UTC</span>
+                <strong id="mission-brief-utc">03:54 UTC</strong>
+              </div>
+            </div>
+
+            <div class="mission-checklist">
+              <div class="check-row">
+                <span class="step-tag">步驟 1</span>
+                <div class="step-text">
+                  <strong>使用左側六分儀對齊水平線以求得緯度</strong>
+                  <div id="mission-step1-status" class="step-status">尚未鎖定天體（請轉動指標臂至目鏡顯示 LOCKED）</div>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <span class="step-tag">步驟 2</span>
+                <div class="step-text">
+                  <strong>依格林威治時間差（每小時 15°）推算經度</strong>
+                  <div class="lon-input-row">
+                    <input id="mission-lon-input" class="brass-input" type="number" min="0" max="180" step="0.5" placeholder="輸入度數如 121.5" aria-label="推算經度數值" />
+                    <select id="mission-lon-dir" class="brass-select" aria-label="東西經選擇">
+                      <option value="E">東經 (° E)</option>
+                      <option value="W">西經 (° W)</option>
+                    </select>
+                    <button id="mission-hint-btn" class="chip-btn" type="button">公式提示</button>
+                  </div>
+                  <div id="mission-hint-box" class="hint-box" hidden></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mission-actions">
+              <button id="mission-submit-btn" class="primary-brass-btn" type="button">標定海圖並定位島嶼</button>
+              <button id="mission-next-btn" class="chip-btn" type="button" hidden>前往下一航段 →</button>
+            </div>
+
+            <div id="mission-feedback" class="mission-feedback" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

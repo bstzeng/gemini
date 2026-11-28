@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阿波羅登月電腦 DSKY — Apollo Guidance Computer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="brand-title">
+        <span class="brand-badge">NASA · APOLLO 11 · 1969</span>
+        <h1>阿波羅登月電腦 DSKY <span class="brand-sub">Apollo Guidance Computer</span></h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="btn-mute" class="icon-btn" type="button" aria-pressed="false" title="切換 NASA 機械按鍵與警報音效">
+        <span id="mute-icon" aria-hidden="true">🔊</span>
+        <span id="mute-label">音效開啟</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左側：實體 1969 DSKY 硬體機台 -->
+    <section class="hardware-column" aria-label="阿波羅登月電腦 DSKY 實體面板">
+      <div class="dsky-unit">
+        <!-- 四角六角螺栓 -->
+        <span class="hex-bolt tl" aria-hidden="true"></span>
+        <span class="hex-bolt tr" aria-hidden="true"></span>
+        <span class="hex-bolt bl" aria-hidden="true"></span>
+        <span class="hex-bolt br" aria-hidden="true"></span>
+
+        <div class="dsky-header-plate">
+          <span>MIT INSTRUMENTATION LAB · RAYTHEON</span>
+          <span class="dsky-serial">AGC BLOCK II · DSKY P/N 2003993</span>
+        </div>
+
+        <!-- 上半部：左 14 顆警示燈 + 右 EL 綠色螢光顯示器 -->
+        <div class="dsky-upper">
+          <!-- 左側 14 顆警示燈 (Annunciator Panel) -->
+          <div class="annunciator-panel" aria-label="警示與狀態指示燈面板">
+            <div class="annunciator-grid">
+              <div id="lamp-uplink" class="ann-lamp white">UPLINK<br>ACTY</div>
+              <div id="lamp-temp" class="ann-lamp amber">TEMP</div>
+
+              <div id="lamp-noatt" class="ann-lamp white">NO ATT</div>
+              <div id="lamp-gimbal" class="ann-lamp amber">GIMBAL<br>LOCK</div>
+
+              <div id="lamp-stby" class="ann-lamp white">STBY</div>
+              <div id="lamp-prog" class="ann-lamp amber">PROG</div>
+
+              <div id="lamp-keyrel" class="ann-lamp white">KEY REL</div>
+              <div id="lamp-restart" class="ann-lamp amber">RESTART</div>
+
+              <div id="lamp-oprerr" class="ann-lamp white">OPR ERR</div>
+              <div id="lamp-tracker" class="ann-lamp amber">TRACKER</div>
+
+              <div id="lamp-spare1" class="ann-lamp spare" aria-label="預留暗燈 1"></div>
+              <div id="lamp-alt" class="ann-lamp amber">ALT</div>
+
+              <div id="lamp-spare2" class="ann-lamp spare" aria-label="預留暗燈 2"></div>
+              <div id="lamp-vel" class="ann-lamp amber">VEL</div>
+            </div>
+          </div>
+
+          <!-- 右側 電致發光綠色顯示屏 (EL Display) -->
+          <div class="el-display-bezel" aria-label="電致發光數值顯示器">
+            <div class="el-screen">
+              <!-- 第一列：COMP ACTY 與 PROG -->
+              <div class="el-top-row">
+                <div id="lamp-compacty" class="comp-acty-lamp">COMP<br>ACTY</div>
+                <div class="el-pair-box">
+                  <div class="el-label">PROG</div>
+                  <div id="disp-prog" class="el-digits two" aria-live="polite">00</div>
+                </div>
+              </div>
+
+              <!-- 第二列：VERB 與 NOUN -->
+              <div class="el-vn-row">
+                <div class="el-pair-box">
+                  <div class="el-label">VERB</div>
+                  <div id="disp-verb" class="el-digits two" aria-live="polite">00</div>
+                </div>
+                <div class="el-pair-box">
+                  <div class="el-label">NOUN</div>
+                  <div id="disp-noun" class="el-digits two" aria-live="polite">00</div>
+                </div>
+              </div>
+
+              <div class="el-divider" aria-hidden="true"></div>
+
+              <!-- 三組帶正負號 5 位數暫存器 R1 / R2 / R3 -->
+              <div class="el-registers">
+                <div class="el-reg-row">
+                  <span id="disp-r1-sign" class="el-sign">+</span>
+                  <span id="disp-r1-val" class="el-digits five">00000</span>
+                </div>
+                <div class="el-reg-row">
+                  <span id="disp-r2-sign" class="el-sign">+</span>
+                  <span id="disp-r2-val" class="el-digits five">00000</span>
+                </div>
+                <div class="el-reg-row">
+                  <span id="disp-r3-sign" class="el-sign">+</span>
+                  <span id="disp-r3-val" class="el-digits five">00000</span>
+                </div>
+              </div>
+
+              <div id="el-telemetry-caption" class="el-caption">
+                待機中：輸入 VERB + 數字 + NOUN + 數字 + ENTR
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半部：19 鍵 NASA 機械鍵盤 -->
+        <div class="dsky-keypad-well" aria-label="DSKY 19 鍵指令鍵盤">
+          <div class="dsky-keypad-grid">
+            <!-- 左側欄：VERB / NOUN -->
+            <div class="keypad-side-col">
+              <button id="key-VERB" class="dsky-key fn-key" type="button" data-key="VERB">VERB</button>
+              <button id="key-NOUN" class="dsky-key fn-key" type="button" data-key="NOUN">NOUN</button>
+            </div>
+
+            <!-- 中間 5x3 矩陣 -->
+            <div class="keypad-center-grid">
+              <button id="key-PLUS" class="dsky-key sign-key" type="button" data-key="+">+</button>
+              <button id="key-7" class="dsky-key num-key" type="button" data-key="7">7</button>
+              <button id="key-8" class="dsky-key num-key" type="button" data-key="8">8</button>
+              <button id="key-9" class="dsky-key num-key" type="button" data-key="9">9</button>
+              <button id="key-CLR" class="dsky-key fn-key" type="button" data-key="CLR">CLR</button>
+
+              <button id="key-MINUS" class="dsky-key sign-key" type="button" data-key="-">−</button>
+              <button id="key-4" class="dsky-key num-key" type="button" data-key="4">4</button>
+              <button id="key-5" class="dsky-key num-key" type="button" data-key="5">5</button>
+              <button id="key-6" class="dsky-key num-key" type="button" data-key="6">6</button>
+              <button id="key-PRO" class="dsky-key fn-key" type="button" data-key="PRO">PRO</button>
+
+              <button id="key-0" class="dsky-key num-key" type="button" data-key="0">0</button>
+              <button id="key-1" class="dsky-key num-key" type="button" data-key="1">1</button>
+              <button id="key-2" class="dsky-key num-key" type="button" data-key="2">2</button>
+              <button id="key-3" class="dsky-key num-key" type="button" data-key="3">3</button>
+              <button id="key-KEYREL" class="dsky-key fn-key" type="button" data-key="KEYREL">KEY<br>REL</button>
+            </div>
+
+            <!-- 右側欄：ENTR / RSET -->
+            <div class="keypad-side-col">
+              <button id="key-ENTR" class="dsky-key fn-key entr-key" type="button" data-key="ENTR">ENTR</button>
+              <button id="key-RSET" class="dsky-key fn-key rset-key" type="button" data-key="RSET">RSET</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 機台底部快捷測試列 -->
+        <div class="dsky-footer-bar">
+          <button id="btn-trigger-1202" class="hw-action-btn warn" type="button">⚠️ 觸發 1202 溢位警報</button>
+          <button id="btn-quick-v35" class="hw-action-btn" type="button">💡 執行 V35E 燈號測試</button>
+          <button id="btn-reset-agc" class="hw-action-btn" type="button">🔄 重置電腦</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：登月遙測視覺監控、飛行日誌、教學與阿波羅 11 號任務 -->
+    <aside class="console-column">
+      <!-- 老鷹號登月小艇即時視覺遙測 -->
+      <section class="console-card telemetry-card" aria-label="登月小艇老鷹號即時遙測">
+        <div class="card-header">
+          <h2>🛸 登月小艇「老鷹號」即時狀態</h2>
+          <span id="phase-badge" class="phase-badge">P00 · 軌道待機</span>
+        </div>
+
+        <div class="lm-visual-stage">
+          <svg id="lm-visual-svg" viewBox="0 0 420 155" role="img" aria-label="阿波羅登月小艇降落高度示意圖">
+            <defs>
+              <linearGradient id="spaceBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#05080d" />
+                <stop offset="100%" stop-color="#111923" />
+              </linearGradient>
+              <linearGradient id="moonSurf" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6c737c" />
+                <stop offset="100%" stop-color="#2b3036" />
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8c8" />
+                <stop offset="45%" stop-color="#ffaa2b" />
+                <stop offset="100%" stop-color="rgba(255,95,20,0)" />
+              </linearGradient>
+            </defs>
+
+            <rect width="420" height="155" fill="url(#spaceBg)" rx="8" />
+            <!-- 星空背景 -->
+            <circle cx="38" cy="24" r="1.1" fill="#cfe4ff" opacity="0.7" />
+            <circle cx="95" cy="42" r="0.9" fill="#ffffff" opacity="0.55" />
+            <circle cx="164" cy="18" r="1.2" fill="#cfe4ff" opacity="0.8" />
+            <circle cx="285" cy="28" r="1.0" fill="#ffffff" opacity="0.65" />
+            <circle cx="352" cy="19" r="1.3" fill="#fff4d2" opacity="0.8" />
+            <circle cx="390" cy="48" r="0.9" fill="#ffffff" opacity="0.5" />
+
+            <!-- 高度刻度網格 -->
+            <line x1="16" y1="30" x2="404" y2="30" stroke="rgba(46,255,123,0.12)" stroke-dasharray="3 4" />
+            <line x1="16" y1="70" x2="404" y2="70" stroke="rgba(46,255,123,0.12)" stroke-dasharray="3 4" />
+            <line x1="16" y1="108" x2="404" y2="108" stroke="rgba(46,255,123,0.12)" stroke-dasharray="3 4" />
+
+            <!-- 月表寧靜海 -->
+            <path d="M0 130 Q80 121 160 128 T310 125 T420 129 L420 155 L0 155 Z" fill="url(#moonSurf)" />
+            <ellipse cx="78" cy="141" rx="22" ry="5" fill="rgba(20,24,28,0.45)" />
+            <ellipse cx="295" cy="143" rx="28" ry="6" fill="rgba(20,24,28,0.42)" />
+            <text x="14" y="148" fill="#c7d0d9" font-size="9" font-family="monospace">MARE TRANQUILLITATIS · 寧靜海著陸區</text>
+
+            <!-- 登月小艇群組 (透過 JS 動態調整 Y 位置) -->
+            <g id="lm-craft-group" transform="translate(210, 34)">
+              <!-- 下降引擎火焰 -->
+              <polygon id="lm-flame" points="-8,18 8,18 0,42" fill="url(#flameGrad)" opacity="0" />
+              <!-- 著陸腳架 -->
+              <line x1="-12" y1="12" x2="-22" y2="24" stroke="#d5bc78" stroke-width="2" />
+              <line x1="12" y1="12" x2="22" y2="24" stroke="#d5bc78" stroke-width="2" />
+              <line x1="-25" y1="24" x2="-19" y2="24" stroke="#f0d998" stroke-width="2.2" />
+              <line x1="19" y1="24" x2="25" y2="24" stroke="#f0d998" stroke-width="2.2" />
+              <!-- 下降級金色隔熱箔 -->
+              <polygon points="-14,6 14,6 11,17 -11,17" fill="#c99a3a" stroke="#f3d483" stroke-width="1" />
+              <!-- 上升級乘員艙 -->
+              <polygon points="-11,-10 11,-10 14,5 -14,5" fill="#9ea6b0" stroke="#dfe5ec" stroke-width="1" />
+              <!-- 三角觀景窗 -->
+              <polygon points="-7,-6 -2,-6 -3,-1" fill="#182735" />
+              <polygon points="7,-6 2,-6 3,-1" fill="#182735" />
+              <!-- 雷達天線 -->
+              <line x1="0" y1="-10" x2="0" y2="-18" stroke="#dfe5ec" stroke-width="1.3" />
+              <path d="M-5 -18 Q0 -14 5 -18" fill="none" stroke="#dfe5ec" stroke-width="1.4" />
+            </g>
+
+            <!-- 畫面角落即時數字 -->
+            <text id="svg-alt-text" x="14" y="20" fill="#2eff7b" font-size="11" font-family="monospace">ALT: 50,000 FT</text>
+            <text id="svg-vel-text" x="14" y="34" fill="#7be8a5" font-size="10" font-family="monospace">VEL: 0 FT/S</text>
+            <text id="svg-fuel-text" x="315" y="20" fill="#ffd25d" font-size="11" font-family="monospace">FUEL: 100%</text>
+          </svg>
+        </div>
+
+        <!-- 休士頓無線電通訊日誌 -->
+        <div class="comms-box">
+          <div class="comms-label">📻 休士頓飛控中心通訊日誌 (CAPCOM)</div>
+          <div id="agc-log" class="agc-log" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 功能分頁：指令教學指南 / 阿波羅 11 號登月任務 -->
+      <section class="console-card tabs-card">
+        <div class="tab-bar" role="tablist">
+          <button id="tab-btn-guide" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panel-guide">
+            📖 指令教學與速查表
+          </button>
+          <button id="tab-btn-mission" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-mission">
+            🌕 阿波羅 11 號登月任務 <span id="mission-step-badge" class="badge-pill">0/5</span>
+          </button>
+        </div>
+
+        <!-- 分頁 1：指令教學指南 -->
+        <div id="panel-guide" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-guide">
+          <div class="edu-intro">
+            <h3>🧠 什麼是 VERB / NOUN 操作邏輯？</h3>
+            <p>
+              阿波羅導引電腦（AGC）沒有滑鼠也沒有文字螢幕，MIT 工程師設計出革命性的<strong>「動詞 + 名詞」雙碼指令</strong>：
+              <strong>VERB（動作）</strong>決定要電腦做什麼（例如 <code>16</code>=持續監控顯示、<code>35</code>=全機燈號測試、<code>37</code>=切換主程式），
+              <strong>NOUN（對象）</strong>指定要讀取或修改哪一組感測資料（例如 <code>36</code>=任務時鐘、<code>68</code>=動力降落遙測、<code>43</code>=月球軌道座標），最後按 <strong>ENTR</strong> 執行！
+            </p>
+          </div>
+
+          <div class="cheat-section">
+            <div class="cheat-head">
+              <h3>⚡ 經典 NASA 指令速查表（點擊即可自動輸入演示）</h3>
+            </div>
+            <div class="cheat-grid">
+              <button class="cheat-btn" type="button" data-cmd="V35E">
+                <span class="cmd-code">V35E</span>
+                <span class="cmd-desc">全機燈號與 88888 顯示測試</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V16N36E">
+                <span class="cmd-code">V16N36E</span>
+                <span class="cmd-desc">任務經過時間即時鐘 (MET)</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V16N68E">
+                <span class="cmd-code">V16N68E</span>
+                <span class="cmd-desc">動力降落遙測（高度/速度/燃料）</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V06N43E">
+                <span class="cmd-code">V06N43E</span>
+                <span class="cmd-desc">月球軌道位置（緯度/經度/高度）</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V37E63E">
+                <span class="cmd-code">V37E 63E</span>
+                <span class="cmd-desc">切換 P63 制動降落主程式</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V37E64E">
+                <span class="cmd-code">V37E 64E</span>
+                <span class="cmd-desc">切換 P64 進場導引主程式</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V37E66E">
+                <span class="cmd-code">V37E 66E</span>
+                <span class="cmd-desc">切換 P66 終端手動著陸程式</span>
+              </button>
+              <button class="cheat-btn" type="button" data-cmd="V21N01E">
+                <span class="cmd-code">V21N01E</span>
+                <span class="cmd-desc">載入 R1 暫存器數值（可輸入數字）</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kbd-hint">
+            ⌨️ 支援實體鍵盤：<code>V</code>=VERB、<code>N</code>=NOUN、<code>0–9</code>、<code>+</code>/<code>-</code>、<code>Enter</code>=ENTR、<code>P</code>=PRO、<code>K</code>=KEY REL、<code>C</code>=CLR、<code>R</code>=RSET
+          </div>
+        </div>
+
+        <!-- 分頁 2：阿波羅 11 號登月任務 -->
+        <div id="panel-mission" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-mission" hidden>
+          <div class="mission-banner">
+            <div>
+              <div class="mission-date">1969 年 7 月 20 日 · APOLLO 11 LUNAR MODULE "EAGLE"</div>
+              <h3>🌕 老鷹號動力降落：歷史 5 步重現</h3>
+            </div>
+            <button id="btn-restart-mission" class="small-btn" type="button">重新開始任務</button>
+          </div>
+
+          <ol id="mission-steps-list" class="mission-steps-list"></ol>
+
+          <div id="mission-active-prompt" class="mission-prompt-card">
+            <div class="prompt-top">
+              <strong id="prompt-step-title">步驟 1：全機燈號自檢</strong>
+              <button id="btn-auto-mission-step" class="small-btn primary" type="button">▶ 自動執行此步驟</button>
+            </div>
+            <p id="prompt-step-desc" class="prompt-desc"></p>
+            <div class="prompt-keys-row">
+              <span>建議按鍵順序：</span>
+              <code id="prompt-step-keys">VERB → 3 → 5 → ENTR</code>
+            </div>
+          </div>
+
+          <div id="mission-complete-card" class="mission-complete" hidden>
+            <div class="complete-title">🏆 「休士頓，這裡是寧靜海基地，老鷹號已著陸！」</div>
+            <p class="complete-sub">
+              "Houston, Tranquility Base here. The Eagle has landed." — 恭喜你完整重現 1969 年人類首度登月的電腦操作程序！
+            </p>
+            <div id="mission-best-stats" class="complete-stats"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

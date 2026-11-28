@@ -1,0 +1,1077 @@
+:root {
+  --bg: #070a10;
+  --panel: rgba(15, 20, 30, 0.88);
+  --panel-border: rgba(212, 175, 55, 0.24);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --gold: #e8c468;
+  --gold-strong: #f6dc93;
+  --gold-deep: #b68827;
+
+  --pad-green: #22ff7a;
+  --pad-red: #ff3b4e;
+  --pad-yellow: #ffd43b;
+  --pad-blue: #3b9eff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.workbench-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(620px circle at 22% 20%, rgba(212, 175, 55, 0.12), transparent 58%),
+    radial-gradient(540px circle at 82% 18%, rgba(59, 158, 255, 0.08), transparent 60%),
+    radial-gradient(580px circle at 48% 88%, rgba(34, 255, 122, 0.06), transparent 62%);
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(8, 11, 18, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topbar-inner {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.back-link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.topbar-title h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pro-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f3d98b, #b68827);
+  color: #111318;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.icon-pill:hover {
+  border-color: var(--gold);
+}
+
+.icon-pill[aria-pressed="true"] {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.icon-pill[aria-pressed="false"] .icon-sound-off {
+  display: none;
+}
+
+.icon-pill[aria-pressed="true"] .icon-sound-on {
+  display: none;
+}
+
+/* Main 2-Column Layout */
+.simon-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 530px) minmax(300px, 1fr);
+  gap: 28px;
+  padding-top: 26px;
+  padding-bottom: 52px;
+  align-items: start;
+}
+
+/* Square Matte-Black & ENIG Gold PCB Hardware Board */
+.pcb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.simon-pcb-board {
+  position: relative;
+  width: 100%;
+  max-width: 530px;
+  border-radius: 26px;
+  padding: 24px 22px 18px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(155deg, #131822 0%, #090c12 48%, #06080c 100%);
+  border: 2px solid rgba(232, 196, 104, 0.62);
+  box-shadow:
+    inset 0 0 0 5px #0a0d14,
+    inset 0 0 0 6.5px rgba(232, 196, 104, 0.28),
+    0 28px 64px rgba(0, 0, 0, 0.7),
+    0 0 38px rgba(232, 196, 104, 0.09);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.simon-pcb-board.is-error {
+  border-color: rgba(255, 59, 78, 0.9);
+  box-shadow:
+    inset 0 0 0 5px #18080c,
+    0 0 42px rgba(255, 59, 78, 0.42),
+    0 24px 56px rgba(0, 0, 0, 0.72);
+  animation: pcbShake 0.36s ease;
+}
+
+.simon-pcb-board.is-celebrate {
+  border-color: #f8e2a0;
+  box-shadow:
+    inset 0 0 0 5px #161209,
+    0 0 46px rgba(246, 220, 147, 0.45),
+    0 24px 56px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes pcbShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* ENIG Gold Corner Mounting Holes */
+.mount-hole {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f8e2a0 0%, #c89a32 48%, #7d5b14 100%);
+  box-shadow: 0 0 6px rgba(232, 196, 104, 0.38);
+  z-index: 3;
+}
+
+.mount-hole::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #05070a;
+}
+
+.mount-hole.tl { top: 11px; left: 11px; }
+.mount-hole.tr { top: 11px; right: 11px; }
+.mount-hole.bl { bottom: 11px; left: 11px; }
+.mount-hole.br { bottom: 11px; right: 11px; }
+
+/* PCB Top Silkscreen */
+.pcb-top-silk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 12px 10px;
+}
+
+.silk-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.smd-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.power-led {
+  background: var(--pad-green);
+  box-shadow: 0 0 8px var(--pad-green), 0 0 14px rgba(34, 255, 122, 0.55);
+}
+
+.silk-brand {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--gold-strong);
+}
+
+.silk-rev {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  color: rgba(232, 196, 104, 0.65);
+}
+
+.mode-silk-badge {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 196, 104, 0.45);
+  color: var(--gold-strong);
+  background: rgba(232, 196, 104, 0.1);
+}
+
+/* Central Circular 4-Quadrant Stage */
+.simon-ring-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 472px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.simon-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Outer PCB Copper Trace Halo Segments */
+.trace-halo {
+  fill: none;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  opacity: 0.18;
+  transition: opacity 0.09s ease, filter 0.09s ease, stroke-width 0.09s ease;
+}
+
+.halo-green { stroke: var(--pad-green); }
+.halo-red { stroke: var(--pad-red); }
+.halo-yellow { stroke: var(--pad-yellow); }
+.halo-blue { stroke: var(--pad-blue); }
+
+.trace-halo.is-lit {
+  opacity: 1;
+  stroke-width: 7.5;
+  filter: url(#ledGlow);
+}
+
+/* Quadrant SVG Pads */
+.simon-pad {
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+}
+
+.simon-pad .pad-shape {
+  stroke: rgba(232, 196, 104, 0.34);
+  stroke-width: 2;
+  transition: filter 0.08s ease, stroke 0.08s ease;
+}
+
+.pad-green .pad-shape { fill: url(#gradGreen); }
+.pad-red .pad-shape { fill: url(#gradRed); }
+.pad-yellow .pad-shape { fill: url(#gradYellow); }
+.pad-blue .pad-shape { fill: url(#gradBlue); }
+
+.simon-pad:hover .pad-shape {
+  stroke: rgba(246, 220, 147, 0.72);
+}
+
+.simon-pad:focus-visible .pad-shape {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.pad-key {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  fill: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+  letter-spacing: 0.04em;
+}
+
+.pad-note {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  fill: rgba(255, 255, 255, 0.48);
+  pointer-events: none;
+}
+
+/* Intense Layered LED Bloom when Lit */
+.pad-green.is-lit .pad-shape {
+  fill: url(#gradGreenLit);
+  stroke: #d7ffe6;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 18px rgba(34, 255, 122, 0.95)) drop-shadow(0 0 36px rgba(34, 255, 122, 0.55));
+}
+
+.pad-red.is-lit .pad-shape {
+  fill: url(#gradRedLit);
+  stroke: #ffe0e3;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 18px rgba(255, 59, 78, 0.95)) drop-shadow(0 0 36px rgba(255, 59, 78, 0.55));
+}
+
+.pad-yellow.is-lit .pad-shape {
+  fill: url(#gradYellowLit);
+  stroke: #fff9db;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 18px rgba(255, 212, 59, 0.95)) drop-shadow(0 0 36px rgba(255, 212, 59, 0.55));
+}
+
+.pad-blue.is-lit .pad-shape {
+  fill: url(#gradBlueLit);
+  stroke: #e2f2ff;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 18px rgba(59, 158, 255, 0.95)) drop-shadow(0 0 36px rgba(59, 158, 255, 0.55));
+}
+
+.simon-pad.is-lit .pad-key {
+  fill: #071014;
+}
+
+.simon-pad.is-lit .pad-note {
+  fill: rgba(7, 16, 20, 0.78);
+}
+
+/* Center Brushed-Gold PCB Hub */
+.center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 39.2%;
+  height: 39.2%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 32% 28%, #f8e4a6 0%, #cfa13a 52%, #8c6417 100%);
+  border: 4px solid #080a0f;
+  box-shadow:
+    0 0 0 2px rgba(232, 196, 104, 0.7),
+    inset 0 3px 8px rgba(255, 255, 255, 0.45),
+    inset 0 -6px 14px rgba(34, 22, 4, 0.65),
+    0 12px 30px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  z-index: 4;
+}
+
+.hub-brand {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: clamp(0.62rem, 1.8vw, 0.78rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #1c1507;
+  text-shadow: 0 1px 0 rgba(255, 244, 204, 0.6);
+}
+
+.hub-readouts {
+  display: flex;
+  gap: 6px;
+  width: 84%;
+  justify-content: center;
+}
+
+.led-screen {
+  flex: 1;
+  background: #07090d;
+  border: 1px solid rgba(30, 20, 5, 0.9);
+  border-radius: 7px;
+  padding: 3px 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92);
+}
+
+.led-title {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: clamp(0.46rem, 1.1vw, 0.54rem);
+  letter-spacing: 0.1em;
+  color: rgba(232, 196, 104, 0.68);
+}
+
+.led-digits {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: clamp(0.95rem, 2.5vw, 1.24rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #ff4d4d;
+  text-shadow: 0 0 10px rgba(255, 77, 77, 0.75);
+}
+
+.led-digits.is-gold {
+  color: #ffd43b;
+  text-shadow: 0 0 10px rgba(255, 212, 59, 0.68);
+}
+
+.hub-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 220, 147, 0.6);
+  background: linear-gradient(180deg, #1e2430 0%, #0d1017 100%);
+  color: var(--gold-strong);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: clamp(0.66rem, 1.7vw, 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.1s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hub-start-btn:hover {
+  border-color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.25), 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+.hub-start-btn:active {
+  transform: scale(0.96);
+}
+
+.hub-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4b5563;
+  transition: all 0.15s ease;
+}
+
+.hub-led.is-watch {
+  background: #ffd43b;
+  box-shadow: 0 0 8px #ffd43b;
+}
+
+.hub-led.is-input {
+  background: #22ff7a;
+  box-shadow: 0 0 8px #22ff7a;
+}
+
+.hub-led.is-error {
+  background: #ff3b4e;
+  box-shadow: 0 0 10px #ff3b4e;
+}
+
+.hub-led.is-free {
+  background: #3b9eff;
+  box-shadow: 0 0 8px #3b9eff;
+}
+
+/* Status Bar & Progress Pips */
+.pcb-status-bar {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(5, 8, 13, 0.78);
+  border: 1px solid rgba(232, 196, 104, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-banner {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f3f4f6;
+  text-align: center;
+}
+
+.status-banner.is-watch { color: #fde68a; }
+.status-banner.is-input { color: #86efac; }
+.status-banner.is-error { color: #fda4af; }
+.status-banner.is-celebrate { color: var(--gold-strong); }
+
+.progress-pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  min-height: 10px;
+}
+
+.pip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: all 0.15s ease;
+}
+
+.pip-dot.is-done {
+  background: var(--pad-green);
+  border-color: #d7ffe6;
+  box-shadow: 0 0 7px var(--pad-green);
+}
+
+.pcb-bottom-silk {
+  margin-top: 12px;
+  padding: 0 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.65rem;
+  color: rgba(232, 196, 104, 0.54);
+}
+
+/* Right Column Cards */
+.control-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+}
+
+.card-head {
+  padding: 16px 20px 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(232, 196, 104, 0.16);
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--gold-strong);
+}
+
+.card-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* 4 Mode Buttons */
+.mode-grid {
+  padding: 16px 18px 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 11, 18, 0.8);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.18s ease;
+}
+
+.mode-btn:hover {
+  border-color: rgba(232, 196, 104, 0.52);
+  transform: translateY(-1px);
+}
+
+.mode-btn.is-active {
+  border-color: var(--gold-strong);
+  background: linear-gradient(155deg, rgba(232, 196, 104, 0.15), rgba(8, 11, 18, 0.92));
+  box-shadow: 0 0 18px rgba(232, 196, 104, 0.15);
+}
+
+.mode-icon {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.mode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mode-info strong {
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.mode-info small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* Free Play Studio Panel */
+.freeplay-panel {
+  border-top: 1px solid rgba(232, 196, 104, 0.2);
+  padding: 16px 18px 18px;
+  background: rgba(6, 9, 15, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.freeplay-panel[hidden] {
+  display: none;
+}
+
+.freeplay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pcb-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 196, 104, 0.34);
+  background: linear-gradient(180deg, #1b2230 0%, #11151e 100%);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.16s ease;
+}
+
+.pcb-action-btn:hover:not(:disabled) {
+  border-color: var(--gold-strong);
+}
+
+.pcb-action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pcb-action-btn.gold-btn {
+  background: linear-gradient(135deg, #f3d98b, #c2912b);
+  color: #111318;
+  border-color: #f8e5ac;
+  font-weight: 800;
+}
+
+.pcb-action-btn.is-recording {
+  border-color: var(--pad-red);
+  background: rgba(255, 59, 78, 0.2);
+  color: #ffc2c8;
+  box-shadow: 0 0 14px rgba(255, 59, 78, 0.35);
+}
+
+.demo-melodies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.demo-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.mini-chip-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 104, 0.3);
+  background: rgba(232, 196, 104, 0.08);
+  color: var(--gold-strong);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mini-chip-btn:hover {
+  background: rgba(232, 196, 104, 0.2);
+  border-color: var(--gold-strong);
+}
+
+.freeplay-strip {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(4, 7, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.empty-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Sub Tabs: History & Guide */
+.sub-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(232, 196, 104, 0.16);
+  background: rgba(6, 9, 15, 0.74);
+}
+
+.sub-tab {
+  flex: 1;
+  padding: 13px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sub-tab:hover {
+  color: var(--text);
+}
+
+.sub-tab.is-active {
+  color: var(--gold-strong);
+  border-bottom-color: var(--gold-strong);
+  background: rgba(232, 196, 104, 0.07);
+}
+
+.sub-panel {
+  padding: 18px 20px 20px;
+}
+
+.sub-panel[hidden] {
+  display: none;
+}
+
+/* History Stats & List */
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mini-stat {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(7, 10, 16, 0.85);
+  border: 1px solid rgba(232, 196, 104, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mini-stat span {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.mini-stat strong {
+  font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+  font-size: 0.92rem;
+  color: var(--gold-strong);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.empty-history {
+  padding: 18px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.history-item {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(7, 10, 16, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-item.is-pass {
+  border-left: 3px solid var(--pad-green);
+}
+
+.history-item.is-fail {
+  border-left: 3px solid var(--pad-red);
+}
+
+.history-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.history-item-top strong {
+  color: #f3f4f6;
+}
+
+.history-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.history-badge.is-pass {
+  background: rgba(34, 255, 122, 0.14);
+  color: #86efac;
+}
+
+.history-badge.is-fail {
+  background: rgba(255, 59, 78, 0.16);
+  color: #fda4af;
+}
+
+.seq-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.note-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0b0e14;
+}
+
+.note-chip.c-0 { background: var(--pad-green); }
+.note-chip.c-1 { background: var(--pad-red); color: #fff; }
+.note-chip.c-2 { background: var(--pad-yellow); }
+.note-chip.c-3 { background: var(--pad-blue); color: #fff; }
+
+/* Memory Guide Panel */
+.guide-section {
+  margin-bottom: 16px;
+}
+
+.guide-section:last-child {
+  margin-bottom: 0;
+}
+
+.guide-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+  color: var(--gold-strong);
+}
+
+.guide-section p {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: #d1d5db;
+}
+
+.pitch-audition-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pitch-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 22, 0.85);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.pitch-btn:active {
+  transform: scale(0.97);
+}
+
+.pitch-btn.is-green { border-color: rgba(34, 255, 122, 0.6); color: #86efac; }
+.pitch-btn.is-red { border-color: rgba(255, 59, 78, 0.6); color: #fda4af; }
+.pitch-btn.is-yellow { border-color: rgba(255, 212, 59, 0.6); color: #fde68a; }
+.pitch-btn.is-blue { border-color: rgba(59, 158, 255, 0.6); color: #93c5fd; }
+
+.pitch-btn.is-green:hover { box-shadow: 0 0 14px rgba(34, 255, 122, 0.28); }
+.pitch-btn.is-red:hover { box-shadow: 0 0 14px rgba(255, 59, 78, 0.28); }
+.pitch-btn.is-yellow:hover { box-shadow: 0 0 14px rgba(255, 212, 59, 0.28); }
+.pitch-btn.is-blue:hover { box-shadow: 0 0 14px rgba(59, 158, 255, 0.28); }
+
+/* Responsive */
+@media (max-width: 920px) {
+  .simon-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .simon-pcb-board {
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 540px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .topbar-inner {
+    height: 56px;
+  }
+
+  .topbar-title h1 {
+    font-size: 0.88rem;
+  }
+
+  .pro-tag {
+    display: none;
+  }
+
+  .simon-pcb-board {
+    padding: 16px 12px 14px;
+    border-radius: 20px;
+  }
+
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-summary {
+    grid-template-columns: 1fr;
+  }
+}

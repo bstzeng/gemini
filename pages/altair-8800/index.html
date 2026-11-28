@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altair 8800 撥動開關電腦 — 1975 Front Panel Simulator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="top-title">
+        <span class="top-badge">1975 MITS</span>
+        <h1>Altair 8800 撥動開關電腦</h1>
+      </div>
+      <div class="top-actions">
+        <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" title="切換音效">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+          <span id="muteLabel">音效開啟</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Authentic 1975 MITS Altair 8800 Front Panel Chassis -->
+    <section class="chassis" aria-label="Altair 8800 前面板模擬器">
+      <div class="screw screw-tl" aria-hidden="true"></div>
+      <div class="screw screw-tr" aria-hidden="true"></div>
+      <div class="screw screw-bl" aria-hidden="true"></div>
+      <div class="screw screw-br" aria-hidden="true"></div>
+
+      <!-- Upper Slate-Blue Fascia (LED Display Area) -->
+      <div class="blue-fascia">
+        <div class="brand-bar">
+          <div class="brand-logo">
+            <span class="brand-main">ALTAIR 8800</span>
+            <span class="brand-sub">COMPUTER</span>
+          </div>
+          <div class="brand-meta">
+            <span class="mits-mark">MITS</span>
+            <span class="cpu-status-pill" id="cpuStateBadge">STOPPED · WAIT</span>
+          </div>
+        </div>
+
+        <div class="panel-scroll">
+          <div class="led-deck">
+            <!-- LED Row 1: Status LEDs + Data LEDs D7..D0 -->
+            <div class="led-row">
+              <div class="led-section">
+                <div class="section-heading">STATUS</div>
+                <div class="led-group" id="statusLedGroup">
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-INTE"></div></div><span class="led-label">INTE</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-PROT"></div></div><span class="led-label">PROT</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-MEMR"></div></div><span class="led-label">MEMR</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-INP"></div></div><span class="led-label">INP</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-M1"></div></div><span class="led-label">M1</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-OUT"></div></div><span class="led-label">OUT</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-HLTA"></div></div><span class="led-label">HLTA</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-STACK"></div></div><span class="led-label">STACK</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-WO"></div></div><span class="led-label">WO</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-INT"></div></div><span class="led-label">INT</span></div>
+                </div>
+              </div>
+
+              <div class="led-divider" aria-hidden="true"></div>
+
+              <div class="led-section">
+                <div class="section-heading">DATA (D7 – D0)</div>
+                <div class="led-group octal-groups" id="dataLedGroup">
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D7"></div></div><span class="led-label">D7</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D6"></div></div><span class="led-label">D6</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D5"></div></div><span class="led-label">D5</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D4"></div></div><span class="led-label">D4</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D3"></div></div><span class="led-label">D3</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D2"></div></div><span class="led-label">D2</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D1"></div></div><span class="led-label">D1</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-D0"></div></div><span class="led-label">D0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LED Row 2: WAIT/HLDA + Address LEDs A15..A0 (Octal Triplets) -->
+            <div class="led-row led-row-bottom">
+              <div class="led-section">
+                <div class="section-heading">SYSTEM</div>
+                <div class="led-group">
+                  <div class="led-unit"><div class="led-bezel"><div class="led on" id="led-WAIT"></div></div><span class="led-label">WAIT</span></div>
+                  <div class="led-unit"><div class="led-bezel"><div class="led" id="led-HLDA"></div></div><span class="led-label">HLDA</span></div>
+                </div>
+              </div>
+
+              <div class="led-divider" aria-hidden="true"></div>
+
+              <div class="led-section address-section">
+                <div class="section-heading">ADDRESS (A15 – A0 · 八進位分組)</div>
+                <div class="led-group octal-groups" id="addrLedGroup">
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A15"></div></div><span class="led-label">A15</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A14"></div></div><span class="led-label">A14</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A13"></div></div><span class="led-label">A13</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A12"></div></div><span class="led-label">A12</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A11"></div></div><span class="led-label">A11</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A10"></div></div><span class="led-label">A10</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A9"></div></div><span class="led-label">A9</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A8"></div></div><span class="led-label">A8</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A7"></div></div><span class="led-label">A7</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A6"></div></div><span class="led-label">A6</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A5"></div></div><span class="led-label">A5</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A4"></div></div><span class="led-label">A4</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A3"></div></div><span class="led-label">A3</span></div>
+                  </div>
+                  <div class="octal-triplet">
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A2"></div></div><span class="led-label">A2</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A1"></div></div><span class="led-label">A1</span></div>
+                    <div class="led-unit"><div class="led-bezel"><div class="led" id="led-A0"></div></div><span class="led-label">A0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Brushed Silver-Aluminum Switch Deck -->
+      <div class="silver-deck">
+        <div class="panel-scroll">
+          <div class="switch-deck-inner">
+            <!-- Row 1: 16 Address / Data Toggle Switches -->
+            <div class="switch-row-header">
+              <span class="deck-caption">ADDRESS / DATA SWITCHES (15 – 0) · 向上撥為 1、向下撥為 0</span>
+              <div class="quick-switch-tools">
+                <button id="clearSwitchesBtn" class="mini-deck-btn" type="button">全部歸零</button>
+                <button id="invertLowByteBtn" class="mini-deck-btn" type="button">反轉低 8 位元</button>
+              </div>
+            </div>
+
+            <div class="address-switches" id="addressSwitchBank" role="group" aria-label="16位元位址與資料撥動開關">
+              <!-- Populated by app.js with octal triplet groupings 15 | 14 13 12 | 11 10 9 | 8 7 6 | 5 4 3 | 2 1 0 -->
+            </div>
+
+            <!-- Row 2: Control Switches -->
+            <div class="control-row-wrap">
+              <div class="control-switches" role="group" aria-label="CPU 控制撥動開關">
+                <div class="ctrl-unit ctrl-runstop">
+                  <span class="ctrl-top-label">RUN</span>
+                  <button id="sw-RUNSTOP" class="toggle-switch latch" type="button" aria-pressed="false" title="切換執行 (RUN) / 停止 (STOP)">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">STOP / RUN</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">STEP</span>
+                  <button id="sw-STEP" class="toggle-switch momentary" type="button" title="單步執行一個機器指令 (SINGLE STEP)">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">SINGLE STEP</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">LOAD</span>
+                  <button id="sw-EXAMINE" class="toggle-switch momentary" type="button" title="將開關值設為目前位址並讀取該記憶體內容">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">EXAMINE</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">ADDR+1</span>
+                  <button id="sw-EXAMINE-NEXT" class="toggle-switch momentary" type="button" title="位址加 1 並讀取下一個記憶體位址">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">EXAMINE NEXT</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">WRITE</span>
+                  <button id="sw-DEPOSIT" class="toggle-switch momentary" type="button" title="將低 8 位元開關值寫入目前位址">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">DEPOSIT</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">WR+1</span>
+                  <button id="sw-DEPOSIT-NEXT" class="toggle-switch momentary" type="button" title="位址加 1 並寫入低 8 位元開關值">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">DEPOSIT NEXT</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">PC=0</span>
+                  <button id="sw-RESET" class="toggle-switch momentary" type="button" title="重設程式計數器 PC 至 0x0000">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">RESET</span>
+                </div>
+
+                <div class="ctrl-unit">
+                  <span class="ctrl-top-label">ZERO</span>
+                  <button id="sw-CLEAR" class="toggle-switch momentary" type="button" title="清除暫存器、中斷與開關狀態">
+                    <span class="switch-collar"><span class="switch-bat"></span></span>
+                  </button>
+                  <span class="ctrl-bottom-label">CLEAR</span>
+                </div>
+              </div>
+
+              <div class="clock-control-box">
+                <div class="clock-header">
+                  <label for="clockSpeedSlider">時脈頻率 (CLOCK)</label>
+                  <span id="clockSpeedValue" class="mono-val">6 Hz</span>
+                </div>
+                <input id="clockSpeedSlider" type="range" min="1" max="24" step="1" value="6" />
+                <div class="clock-hint">調慢可觀察每個指令與 LED 變化</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Telemetry & Numeric Conversion Bar -->
+      <div class="readout-strip">
+        <div class="readout-card">
+          <span class="readout-title">開關 16-bit 二進位 (S15–S0)</span>
+          <span id="readoutSwBin" class="readout-value mono-val">0000 0000 0000 0000</span>
+        </div>
+        <div class="readout-card">
+          <span class="readout-title">開關數值 (低 8 位元 / 完整 16 位元)</span>
+          <span id="readoutSwNums" class="readout-value mono-val">DEC 0 · HEX 00 · OCT 000</span>
+        </div>
+        <div class="readout-card">
+          <span class="readout-title">目前位址 / 資料 / 暫存器</span>
+          <span id="readoutCpu" class="readout-value mono-val">PC 0x00 · DATA 0x00 · A=0x00 B=0x00</span>
+        </div>
+        <div class="readout-card">
+          <span class="readout-title">目前位址反組譯 (8080)</span>
+          <span id="readoutDisasm" class="readout-value mono-val accent-val">0x00: NOP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Feedback Toast / Console Line -->
+    <div class="status-banner" id="actionLog" role="status" aria-live="polite">
+      就緒：請撥動下方開關或載入下方經典 1975 內建程式開始體驗！
+    </div>
+
+    <!-- Interactive Tabs -->
+    <section class="workspace-panel">
+      <div class="tab-bar" role="tablist" aria-label="功能分頁">
+        <button id="tabBtnPrograms" class="tab-btn active" role="tab" aria-selected="true" type="button" data-tab="programs">
+          💾 內建程式與記憶體
+        </button>
+        <button id="tabBtnTutorial" class="tab-btn" role="tab" aria-selected="false" type="button" data-tab="tutorial">
+          📘 二進位操作教學
+        </button>
+        <button id="tabBtnChallenge" class="tab-btn" role="tab" aria-selected="false" type="button" data-tab="challenge">
+          🎮 開關挑戰 &amp; Kill the Bit
+        </button>
+      </div>
+
+      <!-- TAB 1: Built-in Programs & 256-Byte Memory Inspector -->
+      <div id="tab-programs" class="tab-content active" role="tabpanel">
+        <div class="programs-grid">
+          <article class="prog-card">
+            <div class="prog-header">
+              <span class="prog-tag">1975 傳奇遊戲</span>
+              <h3>1. 經典紅光跑馬燈（Kill the Bit）</h3>
+            </div>
+            <p class="prog-desc">
+              使用 8080 <code>RLC</code> 與 <code>IN FFh / XRA B</code> 讓紅光在 <strong>D7–D0</strong> 上旋轉。
+              撥上對應編號的 <strong>S7–S0</strong> 開關即可消滅光點！也可前往「挑戰分頁」遊玩計分版。
+            </p>
+            <div class="prog-actions">
+              <button id="loadKillBitBtn" class="primary-btn" type="button">載入並執行</button>
+              <button id="loadKillBitStepBtn" class="secondary-btn" type="button">載入（單步觀察）</button>
+            </div>
+          </article>
+
+          <article class="prog-card">
+            <div class="prog-header">
+              <span class="prog-tag">二進位視覺化</span>
+              <h3>2. 二進位計數器（Binary Counter）</h3>
+            </div>
+            <p class="prog-desc">
+              從 <code>00000000</code> (0) 持續加 1 至 <code>11111111</code> (255)，
+              透過 <strong>D7–D0</strong> 紅光 LED 清楚看見進位漣漪效應。
+            </p>
+            <div class="prog-actions">
+              <button id="loadCounterBtn" class="primary-btn" type="button">載入並執行</button>
+              <button id="loadCounterStepBtn" class="secondary-btn" type="button">載入（單步觀察）</button>
+            </div>
+          </article>
+
+          <article class="prog-card">
+            <div class="prog-header">
+              <span class="prog-tag">算術運算</span>
+              <h3>3. 8-bit 加法程式（Simple Adder）</h3>
+            </div>
+            <p class="prog-desc">
+              讀取記憶體 <code>0x20</code> 與 <code>0x21</code> 的兩個位元組相加，將總和寫入 <code>0x22</code> 並於 LED 顯示後 <code>HLT</code> 停機。
+            </p>
+            <div class="adder-widget">
+              <div class="adder-inputs">
+                <label>0x20: <input id="adderValA" type="number" min="0" max="255" value="23" /></label>
+                <span>+</span>
+                <label>0x21: <input id="adderValB" type="number" min="0" max="255" value="42" /></label>
+                <span>=</span>
+                <span class="adder-result">0x22: <strong id="adderResultVal">0</strong></span>
+              </div>
+              <div class="prog-actions">
+                <button id="loadAdderBtn" class="primary-btn" type="button">載入並執行加法</button>
+                <button id="loadAdderStepBtn" class="secondary-btn" type="button">載入（單步追蹤）</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 256-Byte Memory Inspector -->
+        <div class="memory-panel">
+          <div class="memory-header">
+            <div>
+              <h3>256-Byte 記憶體監視器（RAM 0x00 – 0xFF）</h3>
+              <p class="muted-note">點擊任一記憶體格即可將前面板位址切換過去；也可使用面板上的 <code>EXAMINE</code> / <code>DEPOSIT</code> 手動輸入程式。</p>
+            </div>
+            <div class="memory-tools">
+              <div class="page-selector" id="memPageButtons">
+                <button class="page-btn active" type="button" data-page="0">0x00–0x3F</button>
+                <button class="page-btn" type="button" data-page="1">0x40–0x7F</button>
+                <button class="page-btn" type="button" data-page="2">0x80–0xBF</button>
+                <button class="page-btn" type="button" data-page="3">0xC0–0xFF</button>
+              </div>
+              <button id="wipeRamBtn" class="secondary-btn" type="button">清空全部 RAM</button>
+            </div>
+          </div>
+          <div class="memory-grid" id="memoryGrid">
+            <!-- 64 visible cells per page rendered by app.js -->
+          </div>
+          <div class="memory-legend">
+            <span><i class="legend-dot pc-dot"></i> 目前 PC / 檢視位址</span>
+            <span><i class="legend-dot nonzero-dot"></i> 已寫入資料（非 0x00）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Binary Tutorial & Interactive Walkthrough -->
+      <div id="tab-tutorial" class="tab-content" role="tabpanel">
+        <div class="tutorial-grid">
+          <div class="tut-card">
+            <h3>🔢 互動式 8-bit 位元權重計算機</h3>
+            <p class="muted-note">
+              二進位每個開關代表 2 的次方。點擊下方任一張卡片，或直接撥動前面板的 <strong>S7–S0</strong> 開關，兩者會即時同步！
+            </p>
+            <div class="bit-cards" id="tutorialBitCards">
+              <!-- Generated by app.js: bits 7..0 with weights 128, 64, 32, 16, 8, 4, 2, 1 -->
+            </div>
+            <div class="bit-sum-bar">
+              <div class="sum-formula" id="tutorialFormula">目前總和：0 = 0 (十進位)</div>
+              <div class="sum-bases" id="tutorialBases">十六進位：0x00 · 八進位：000</div>
+            </div>
+          </div>
+
+          <div class="tut-card">
+            <h3>🛠️ 1975 經典手動輸入實作任務</h3>
+            <p class="muted-note">
+              在沒有鍵盤與螢幕的 1975 年，工程師必須靠「位址 → EXAMINE → 資料 → DEPOSIT」一步步將機器碼送進記憶體。試著親手完成以下 4 步：
+            </p>
+            <ol class="walkthrough-steps" id="walkthroughList">
+              <li id="step-1" class="step-item">
+                <span class="step-check">○</span>
+                <div>
+                  <strong>步驟 1：前往位址 0x10（十進位 16）</strong>
+                  <p>將開關 <code>S4</code> 向上撥（其餘歸零），按下前面板的 <code>EXAMINE</code>。</p>
+                </div>
+              </li>
+              <li id="step-2" class="step-item">
+                <span class="step-check">○</span>
+                <div>
+                  <strong>步驟 2：寫入數值 0x0A（十進位 10 = 8 + 2）</strong>
+                  <p>撥上 <code>S3</code> 與 <code>S1</code>（其餘為 0），按下 <code>DEPOSIT</code>，觀察 D3 與 D1 紅燈亮起！</p>
+                </div>
+              </li>
+              <li id="step-3" class="step-item">
+                <span class="step-check">○</span>
+                <div>
+                  <strong>步驟 3：連續寫入下一筆位址 0x11</strong>
+                  <p>撥上任意非零開關（例如 <code>S2</code> = 4），按下 <code>DEPOSIT NEXT</code> 自動跳至位址 0x11 並存入。</p>
+                </div>
+              </li>
+              <li id="step-4" class="step-item">
+                <span class="step-check">○</span>
+                <div>
+                  <strong>步驟 4：執行內建計數器或單步觀察</strong>
+                  <p>按下 <code>SINGLE STEP</code> 或切換 <code>STOP / RUN</code> 至 RUN 狀態，觀察紅光變化！</p>
+                </div>
+              </li>
+            </ol>
+            <div class="walkthrough-footer">
+              <span id="walkthroughProgress" class="progress-pill">完成度：0 / 4</span>
+              <button id="resetWalkthroughBtn" class="secondary-btn" type="button">重設教學進度</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tut-card reference-card">
+          <h3>📖 控制開關功能速查表</h3>
+          <div class="ref-grid">
+            <div class="ref-item"><code>EXAMINE</code><span>將 16 個開關設定的數值載入位址匯流排（PC），並在 DATA LED 顯示該位址的記憶體內容。</span></div>
+            <div class="ref-item"><code>EXAMINE NEXT</code><span>將目前位址 +1，並顯示下一個記憶體格的內容。</span></div>
+            <div class="ref-item"><code>DEPOSIT</code><span>將低 8 位元開關（S7–S0）的值寫入目前位址的記憶體中。</span></div>
+            <div class="ref-item"><code>DEPOSIT NEXT</code><span>將位址 +1，並把 S7–S0 的值寫入新位址（連續輸入程式最常用！）。</span></div>
+            <div class="ref-item"><code>SINGLE STEP</code><span>讓 CPU 精準執行「一個指令」後停住，適合追蹤程式如何運作。</span></div>
+            <div class="ref-item"><code>STOP / RUN</code><span>向上撥啟動自動時脈執行程式；向下撥立即暫停（WAIT 燈亮）。</span></div>
+            <div class="ref-item"><code>RESET</code><span>將程式計數器 PC 重設為 <code>0x0000</code>（保留記憶體中的程式）。</span></div>
+            <div class="ref-item"><code>CLEAR</code><span>停止 CPU、歸零暫存器與開關面板，清除停機狀態。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Interactive Challenges (Binary Switch Quiz & Kill the Bit Game) -->
+      <div id="tab-challenge" class="tab-content" role="tabpanel">
+        <div class="challenge-grid">
+          <!-- Mode A: Binary Switch Quiz -->
+          <div class="challenge-card">
+            <div class="challenge-header">
+              <div>
+                <span class="prog-tag">二進位大腦訓練</span>
+                <h3>🎯 二進位開關測驗</h3>
+              </div>
+              <div class="score-pills">
+                <span>得分：<strong id="quizScore">0</strong></span>
+                <span>連勝：<strong id="quizStreak">0</strong></span>
+                <span>最高：<strong id="quizBest">0</strong></span>
+              </div>
+            </div>
+
+            <div class="difficulty-row">
+              <label for="quizDifficulty">難度：</label>
+              <select id="quizDifficulty">
+                <option value="easy">入門（0–15 · 4 位元 S3–S0）</option>
+                <option value="normal" selected>標準（0–255 · 8 位元 S7–S0）</option>
+                <option value="hex">進階（十六進位 0x00–0xFF）</option>
+              </select>
+              <button id="quizNewBtn" class="secondary-btn" type="button">換一題</button>
+            </div>
+
+            <div class="quiz-prompt-box">
+              <div class="quiz-prompt-label">請撥動前面板開關 <strong>S7–S0</strong>，排出以下目標數值：</div>
+              <div class="quiz-target" id="quizTargetDisplay">42</div>
+              <div class="quiz-current">目前開關值（S7–S0）：<strong id="quizCurrentVal">0 (00000000)</strong></div>
+            </div>
+
+            <div class="quiz-actions">
+              <button id="quizSubmitBtn" class="primary-btn" type="button">✓ 送出檢驗</button>
+              <button id="quizHintBtn" class="secondary-btn" type="button">💡 顯示位元提示</button>
+            </div>
+            <div class="quiz-feedback" id="quizFeedback">提示：可善用 128、64、32、16、8、4、2、1 的減法拆解！</div>
+          </div>
+
+          <!-- Mode B: 1975 Kill the Bit Arcade Game -->
+          <div class="challenge-card killbit-card">
+            <div class="challenge-header">
+              <div>
+                <span class="prog-tag">1975 經典復古街機</span>
+                <h3>⚡ Kill the Bit（消滅紅光）</h3>
+              </div>
+              <div class="score-pills">
+                <span>分數：<strong id="ktbScore">0</strong></span>
+                <span>關卡：<strong id="ktbWave">1</strong></span>
+                <span>紀錄：<strong id="ktbBest">0</strong></span>
+              </div>
+            </div>
+
+            <p class="muted-note">
+              由 Dean McDaniel 於 1975 年發明的 Altair 第一款遊戲！
+              觀察前面板 <strong>D7–D0</strong> 上旋轉的紅點：當紅點移到某一格時，<strong>快速撥動對應的開關 S7–S0</strong> 即可將它消滅！
+              若按錯空格，反而會「多生出一顆紅點」！消滅全部光點即過關。
+            </p>
+
+            <div class="ktb-status-panel">
+              <div class="ktb-led-mirror" id="ktbMirror">
+                <!-- Synced visual helper showing D7..D0 & active count -->
+              </div>
+              <div class="ktb-meta">
+                <span>剩餘光點：<strong id="ktbRemaining">0</strong></span>
+                <span>目前速度：<strong id="ktbSpeedLabel">2.2 Hz</strong></span>
+              </div>
+            </div>
+
+            <div class="quiz-actions">
+              <button id="ktbStartBtn" class="primary-btn" type="button">▶ 開始 Kill the Bit</button>
+              <button id="ktbStopBtn" class="secondary-btn" type="button">■ 結束遊戲</button>
+            </div>
+            <div class="quiz-feedback" id="ktbFeedback">按下「開始 Kill the Bit」後，直接撥動上方 Altair 面板的 S7–S0 開關即可遊玩！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

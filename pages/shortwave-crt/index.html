@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>短波無線電與 CRT 示波器 — Shortwave Radio &amp; Oscilloscope</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
+      <div class="top-title">
+        <span class="top-badge">HF · P31 CRT</span>
+        <h1>短波無線電與 CRT 示波器</h1>
+      </div>
+      <div class="top-actions">
+        <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" title="切換靜音">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+          <span id="muteLabel">音效開啟</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Vintage Military/Lab Rack Enclosure -->
+    <section class="instrument-rack" aria-label="短波無線電接收機與 CRT 示波器面板">
+      <div class="rack-bolt bolt-tl" aria-hidden="true"></div>
+      <div class="rack-bolt bolt-tr" aria-hidden="true"></div>
+      <div class="rack-bolt bolt-bl" aria-hidden="true"></div>
+      <div class="rack-bolt bolt-br" aria-hidden="true"></div>
+
+      <!-- Top Instrument Silkscreen Header -->
+      <div class="rack-header">
+        <div class="rack-model">
+          <span class="model-code">R-390X / OSC-531</span>
+          <span class="model-sub">HF COMMUNICATIONS RECEIVER &amp; PHOSPHOR OSCILLOSCOPE</span>
+        </div>
+        <div class="rack-power-group">
+          <div class="pilot-lamp-wrap">
+            <span id="powerLamp" class="pilot-lamp" aria-hidden="true"></span>
+            <span class="pilot-label">POWER</span>
+          </div>
+          <button id="powerToggleBtn" class="power-switch" type="button" aria-pressed="false">
+            <span class="pwr-track"><span class="pwr-lever"></span></span>
+            <span id="powerToggleText" class="pwr-text">OFF · 點擊開機</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Dual-Bay Instrument Faceplate -->
+      <div class="instrument-grid">
+        <!-- LEFT BAY: Green-Phosphor CRT Oscilloscope -->
+        <div class="crt-bay">
+          <div class="crt-hood">
+            <div class="crt-screen-frame">
+              <canvas id="crtCanvas" width="560" height="390" aria-label="綠色螢光 CRT 示波器波形畫面"></canvas>
+              <div class="crt-scanlines" aria-hidden="true"></div>
+              <div class="crt-vignette" aria-hidden="true"></div>
+              <div class="crt-hud-top">
+                <span id="crtModeHud">MODE: Y-T TIMEBASE</span>
+                <span id="crtScaleHud">1.0 ms/div · 1.0 V/div</span>
+              </div>
+              <div class="crt-hud-bottom">
+                <span id="crtStatusHud">STANDBY · 請開啟右側 POWER 開關</span>
+                <span id="crtLiveDecodeHud"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Oscilloscope Controls Bar -->
+          <div class="scope-controls">
+            <div class="scope-ctrl-item">
+              <div class="ctrl-label-row">
+                <label for="timebaseSlider">TIMEBASE (時基)</label>
+                <span id="timebaseVal" class="mono-readout">1.0 ms/div</span>
+              </div>
+              <input id="timebaseSlider" type="range" min="0.4" max="3.6" step="0.1" value="1.0" />
+            </div>
+
+            <div class="scope-ctrl-item">
+              <div class="ctrl-label-row">
+                <label for="gainSlider">GAIN / AMP (振幅增益)</label>
+                <span id="gainVal" class="mono-readout">1.0×</span>
+              </div>
+              <input id="gainSlider" type="range" min="0.3" max="2.2" step="0.05" value="1.0" />
+            </div>
+
+            <div class="scope-ctrl-item">
+              <div class="ctrl-label-row">
+                <label for="phaseSlider">PHASE (相位偏移)</label>
+                <span id="phaseVal" class="mono-readout">0°</span>
+              </div>
+              <input id="phaseSlider" type="range" min="0" max="360" step="5" value="0" />
+            </div>
+
+            <div class="scope-xy-box">
+              <span class="xy-caption">CRT 顯示模式</span>
+              <button id="xyModeBtn" class="xy-toggle-btn" type="button" aria-pressed="false">
+                <span id="xyLed" class="mini-led"></span>
+                <span id="xyBtnLabel">X-Y LISSAJOUS：關閉</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT BAY: Shortwave Receiver Faceplate -->
+        <div class="radio-bay">
+          <!-- Backlit Frequency Slide-Rule Dial + Nixie Readout -->
+          <div class="freq-display-module">
+            <div class="freq-top-row">
+              <div class="band-tag">SHORTWAVE HF · 3.000 – 12.000 MHz</div>
+              <div class="nixie-readout">
+                <span id="freqDigital">4.600</span>
+                <span class="nixie-unit">MHz</span>
+              </div>
+            </div>
+
+            <div class="slide-rule-window" aria-hidden="true">
+              <div class="slide-rule-scale">
+                <span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+              </div>
+              <div class="slide-rule-ticks"></div>
+              <div id="dialNeedle" class="slide-rule-needle"></div>
+            </div>
+          </div>
+
+          <!-- Analog S-Meter & Signal Lock Module -->
+          <div class="smeter-module">
+            <div class="smeter-glass">
+              <div class="smeter-header">
+                <span>S-UNITS</span>
+                <span id="sMeterText" class="mono-readout">S1 · 雜訊</span>
+              </div>
+              <svg class="smeter-svg" viewBox="0 0 260 96" aria-hidden="true">
+                <!-- Arc Scale -->
+                <path d="M 28 84 A 104 104 0 0 1 182 32" fill="none" stroke="#85a88d" stroke-width="2.5" />
+                <path d="M 182 32 A 104 104 0 0 1 232 84" fill="none" stroke="#ff5e57" stroke-width="3" />
+                <text x="26" y="70" fill="#a8ccb0" font-size="9" font-family="monospace">S1</text>
+                <text x="58" y="42" fill="#a8ccb0" font-size="9" font-family="monospace">S3</text>
+                <text x="102" y="25" fill="#a8ccb0" font-size="9" font-family="monospace">S5</text>
+                <text x="148" y="25" fill="#a8ccb0" font-size="9" font-family="monospace">S7</text>
+                <text x="180" y="39" fill="#ff9f43" font-size="9" font-family="monospace">S9</text>
+                <text x="206" y="64" fill="#ff6b6b" font-size="9" font-family="monospace">+20</text>
+                <!-- Analog Needle -->
+                <g id="sMeterNeedleGroup" transform="rotate(-50 130 92)">
+                  <line x1="130" y1="92" x2="130" y2="18" stroke="#ff6242" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+                <circle cx="130" cy="92" r="7" fill="#3a424a" stroke="#9aa5b1" stroke-width="1.5" />
+              </svg>
+              <div class="signal-led-bar" id="signalLedBar" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Live Signal Lock & Station Logging Action -->
+            <div class="lock-box">
+              <div class="lock-row">
+                <span>訊號鎖定度</span>
+                <strong id="lockPercentText" class="mono-readout">0%</strong>
+              </div>
+              <div id="detectedStationHint" class="detected-hint">緩慢旋轉調諧旋鈕，搜尋空中的神秘載波訊號…</div>
+              <button id="logSignalBtn" class="log-signal-btn" type="button" disabled>
+                📡 鎖定電台訊號後可登錄代碼
+              </button>
+            </div>
+          </div>
+
+          <!-- Tactile Rotary Tuning Knob + Fine Slider + Precision Steps -->
+          <div class="tuning-deck">
+            <div class="knob-column">
+              <div class="knob-title">MAIN TUNING DIAL (可拖曳旋轉)</div>
+              <div id="tuningKnob" class="rotary-knob" role="slider" tabindex="0" aria-label="主頻率調諧旋鈕" aria-valuemin="3" aria-valuemax="12" aria-valuenow="4.6">
+                <div class="knob-ring"></div>
+                <div id="knobRotor" class="knob-rotor">
+                  <div class="knob-dimple"></div>
+                </div>
+              </div>
+              <div class="knob-sub">左右 / 圓周拖曳或滾輪微調</div>
+            </div>
+
+            <div class="fine-column">
+              <div class="fine-slider-wrap">
+                <div class="ctrl-label-row">
+                  <label for="freqSlider">快速頻段掃描 (3.000 – 12.000 MHz)</label>
+                </div>
+                <input id="freqSlider" type="range" min="3.000" max="12.000" step="0.005" value="4.600" />
+              </div>
+
+              <div class="step-btn-grid">
+                <button class="step-btn" type="button" data-step="-0.100">−0.100</button>
+                <button class="step-btn" type="button" data-step="-0.010">−0.010</button>
+                <button class="step-btn" type="button" data-step="-0.005">−0.005</button>
+                <button class="step-btn" type="button" data-step="0.005">+0.005</button>
+                <button class="step-btn" type="button" data-step="0.010">+0.010</button>
+                <button class="step-btn" type="button" data-step="0.100">+0.100</button>
+              </div>
+
+              <div class="volume-row">
+                <label for="volumeSlider">AF GAIN (音量)</label>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.65" />
+                <span id="volumeVal" class="mono-readout">65%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Radio Status Console -->
+    <div id="radioBanner" class="radio-banner" role="status" aria-live="polite">
+      提示：先點擊右上角「POWER」開關啟動短波接收機與 CRT 螢光管，再轉動調諧旋鈕搜尋 5 個神秘短波電台！
+    </div>
+
+    <!-- Bottom Interactive Tabs: Mission Log & Oscilloscope Tutorial -->
+    <section class="workspace-panel">
+      <div class="tab-bar" role="tablist" aria-label="任務與教學分頁">
+        <button id="tabBtnMission" class="tab-btn active" role="tab" aria-selected="true" type="button" data-tab="mission">
+          🕵️ 尋找全部 5 個神秘電台任務 (<span id="missionCountBadge">0/5</span>)
+        </button>
+        <button id="tabBtnGuide" class="tab-btn" role="tab" aria-selected="false" type="button" data-tab="guide">
+          📐 示波器原理教學 &amp; Lissajous 實驗室
+        </button>
+      </div>
+
+      <!-- TAB 1: 5 Hidden Stations Mission -->
+      <div id="tab-mission" class="tab-content active" role="tabpanel">
+        <div class="mission-top">
+          <div>
+            <h3>短波監聽任務檔案（HF Intercept Dossier）</h3>
+            <p class="muted-note">
+              在 3.000 – 12.000 MHz 頻段中潛藏著 5 座經典神秘電台。當你調諧至訊號強度 ≥ 80% 時，按下上方「登錄訊號」即可解鎖並蓋上機密截獲印章！
+            </p>
+          </div>
+          <div class="mission-actions">
+            <button id="toggleHintsBtn" class="secondary-btn" type="button">🧭 顯示頻段線索</button>
+            <button id="resetMissionBtn" class="secondary-btn" type="button">重設任務紀錄</button>
+          </div>
+        </div>
+
+        <div class="mission-progress-bar">
+          <div id="missionProgressFill" class="mission-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="stationCardsGrid" class="station-cards-grid">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- TAB 2: Oscilloscope Principle Guide & Interactive Lissajous Lab -->
+      <div id="tab-guide" class="tab-content" role="tabpanel">
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>1. 振幅（Amplitude / GAIN）</h3>
+            <p class="muted-note">
+              示波器垂直軸（Y 軸）代表訊號電壓高低。調整 <code>GAIN / AMP</code> 會改變每格代表的電壓比例（V/div）：
+              放大增益能看清微弱雜訊中的細小脈衝，縮小則可容納高振幅訊號避免破表。
+            </p>
+            <div class="guide-live-pill">目前增益：<strong id="guideGainVal">1.0×</strong></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>2. 頻率與週期（Frequency / TIMEBASE）</h3>
+            <p class="muted-note">
+              水平軸（X 軸）在一般 Y-T 模式下代表時間。週期 <code>T</code> 與頻率 <code>f</code> 互為倒數（<code>f = 1/T</code>）。
+              拉大 <code>TIMEBASE</code>（ms/div）可一次看到更多波峰與摩斯電碼長短脈衝，調小則能放大觀察單一波形細節。
+            </p>
+            <div class="guide-live-pill">目前時基：<strong id="guideTimebaseVal">1.0 ms/div</strong></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>3. 相位（Phase · φ）</h3>
+            <p class="muted-note">
+              相位描述兩個同頻或諧波訊號之間的時間領先或落後角度（<code>0° – 360°</code>）。
+              在雙頻訊號中微調 <code>PHASE</code>，能讓波形產生建設性疊加，並在 X-Y 模式下讓圖形「立體旋轉」！
+            </p>
+            <div class="guide-live-pill">目前相位：<strong id="guidePhaseVal">0°</strong></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>4. 李薩如圖形（X-Y Lissajous Mode）</h3>
+            <p class="muted-note">
+              將 CRT 切換到 <code>X-Y 模式</code> 後，電子束不再由時間驅動，而是同時由兩個訊號控制水平 X 與垂直 Y 偏轉。
+              若兩頻率呈整數比（如 <code>3:2</code>），螢幕將浮現穩定的幾何光環——這正是破譯 <strong>9.350 MHz 信標</strong> 的關鍵！
+            </p>
+            <div class="guide-live-pill">目前模式：<strong id="guideModeVal">Y-T 時間軸</strong></div>
+          </article>
+        </div>
+
+        <div class="lissajous-lab">
+          <div class="lab-header">
+            <div>
+              <h3>🧪 互動式 Lissajous X-Y 波形測試台</h3>
+              <p class="muted-note">點擊以下測試訊號源，立即在上方綠色 CRT 上觀察不同頻率比與相位變化（可同時拖曳上方 PHASE 滑桿觀察 3D 旋轉效果！）：</p>
+            </div>
+            <span id="labActiveBadge" class="lab-badge">目前訊號源：即時短波接收機</span>
+          </div>
+          <div class="lab-preset-row">
+            <button class="lab-btn" type="button" data-lab="1:1">⭕ 1:1 圓形 / 橢圓</button>
+            <button class="lab-btn" type="button" data-lab="2:1">🎀 2:1 蝴蝶結（∞ 字）</button>
+            <button class="lab-btn" type="button" data-lab="3:2">✨ 3:2 經典諧波結</button>
+            <button class="lab-btn" type="button" data-lab="4:3">🌀 4:3 複雜駐波網</button>
+            <button id="labReturnRadioBtn" class="primary-btn" type="button">📻 返回即時短波接收機</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
