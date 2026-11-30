@@ -14,6 +14,17 @@
  */
 window.HUB_CARDS = [
   {
+    id: "snitch-escape",
+    title: "金探子大逃亡 3D：別抓我！",
+    description: "暗黑雷雨夜 3D 魁地奇反套路模擬器！扮演精緻雕紋金探子在暴雨閃電與火炬看台間拖曳金光尾跡，貼臉嘲諷搜捕手並騙他們空中互撞。",
+    category: "經典遊戲",
+    icon: "sparkles",
+    accent: "amber",
+    status: "active",
+    href: "./pages/snitch-escape/",
+    tags: ["3D", "魁地奇", "雷雨夜", "金探子"]
+  },
+  {
     id: "morse-trainer",
     title: "莫爾斯電碼訓練卡 Pro",
     description: "擬真黑金 PCB 摩爾斯電碼練習器，支援即時 CW 蜂鳴聲、圓形短音與矩形長音 LED 路徑發光、錄音回放與文字發報。",
