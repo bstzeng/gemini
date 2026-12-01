@@ -295,9 +295,9 @@
   // ---------- Three.js Stormy Gothic Night Scene ----------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x050914);
-  scene.fog = new THREE.FogExp2(0x070d1c, 0.0044);
+  scene.fog = new THREE.FogExp2(0x070d1c, 0.0032);
 
-  const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.2, 520);
+  const camera = new THREE.PerspectiveCamera(82, window.innerWidth / window.innerHeight, 0.2, 580);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1060,7 +1060,8 @@
   // ---------- Game State ----------
   let difficulty = "normal";
   let isPlaying = false;
-  let firstPerson = false;
+  // 0 = 第三人稱廣角 (Wide), 1 = 超廣角全景 (Ultra Wide), 2 = 金探子第一人稱 (First Person)
+  let cameraMode = 0;
   let score = 0;
   let combo = 1;
   let comboTimer = 0;
@@ -1520,7 +1521,7 @@
     const haloScale = boosting ? 5.6 : 4.2 + Math.sin(now * 0.012) * 0.35;
     snitchHalo.scale.set(haloScale, haloScale, 1);
     snitchLight.intensity = boosting ? 5.2 : 3.6;
-    snitchGroup.visible = !firstPerson;
+    snitchGroup.visible = cameraMode !== 2;
 
     updateAmbientAudio(boosting ? 1 : 0.35, true);
 
@@ -1688,18 +1689,31 @@
       closestDist < 8 ? "😱 危險！" : closestDist < 18 ? `⚠ ${closestDist.toFixed(0)}m` : "安全";
 
     // ---------- Camera ----------
-    if (firstPerson) {
+    let targetFov = 82;
+    if (cameraMode === 2) {
+      targetFov = boosting ? 82 : 74;
       camera.position.copy(player.pos);
       const look = tmpVec.copy(player.pos).addScaledVector(forwardVec, 20);
       camera.lookAt(look);
     } else {
-      const camOffset = tmpVec.copy(forwardVec).multiplyScalar(-8.8);
-      camOffset.y += 2.6;
+      const isUltra = cameraMode === 1;
+      const baseDist = isUltra ? 22.0 : 15.5;
+      const boostExtra = boosting ? 3.2 : 0;
+      const baseHeight = isUltra ? 7.2 : 4.8;
+      targetFov = (isUltra ? 90 : 82) + (boosting ? 7 : 0);
+
+      const camOffset = tmpVec.copy(forwardVec).multiplyScalar(-(baseDist + boostExtra));
+      camOffset.y += baseHeight;
       const desiredCam = new THREE.Vector3().copy(player.pos).add(camOffset);
-      desiredCam.y = Math.max(2.2, desiredCam.y);
-      camera.position.lerp(desiredCam, Math.min(1, dt * 8.5));
-      const lookAhead = new THREE.Vector3().copy(player.pos).addScaledVector(forwardVec, 14);
+      desiredCam.y = Math.max(2.6, desiredCam.y);
+      camera.position.lerp(desiredCam, Math.min(1, dt * 8.0));
+      const lookAhead = new THREE.Vector3().copy(player.pos).addScaledVector(forwardVec, isUltra ? 6 : 8);
       camera.lookAt(lookAhead);
+    }
+
+    if (Math.abs(camera.fov - targetFov) > 0.08) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6.5);
+      camera.updateProjectionMatrix();
     }
 
     if (shakeTime > 0) {
@@ -1740,9 +1754,10 @@
     keys[e.code] = false;
   });
 
+  const CAM_LABELS = ["第三人稱廣角", "超廣角全景", "金探子第一人稱"];
   function toggleCamera() {
-    firstPerson = !firstPerson;
-    camLabel.textContent = firstPerson ? "金探子第一人稱" : "第三人稱";
+    cameraMode = (cameraMode + 1) % 3;
+    camLabel.textContent = CAM_LABELS[cameraMode];
   }
 
   btnCamera.addEventListener("click", toggleCamera);
