@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>鳥媽媽模擬器 3D：羽翼與小巢 — Mother Bird Simulator 3D</title>
+  <meta name="description" content="吉卜力清新自然風格 3D 鳥媽媽模擬器：自選綠繡眼、家燕或台灣藍鵲，築巢、孵蛋、開啟鳥眼四色 UV 視覺捕蟲、餵大三隻個性雛鳥並陪伴牠們離巢首飛。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b4332'/%3E%3Ccircle cx='17' cy='16' r='8' fill='%2395d5b2'/%3E%3Ccircle cx='20' cy='14' r='2.6' fill='%23ffffff'/%3E%3Ccircle cx='20.5' cy='14' r='1.2' fill='%231b1b1b'/%3E%3Cpolygon points='24,15 29,16.5 24,18' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'"></script>
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas -->
+  <div id="canvas-wrap" class="canvas-wrap" aria-label="3D 吉卜力森林與鳥巢畫面"></div>
+
+  <!-- Visual Overlays: Bird UV Sight / Rain / Alert -->
+  <div id="uv-overlay" class="uv-overlay" aria-hidden="true"></div>
+  <div id="alert-overlay" class="alert-overlay" aria-hidden="true"></div>
+  <div id="focus-badge" class="focus-badge" hidden>👁 鳥眼動態專注</div>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="hud-btn back-link" href="../../">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span>返回首頁</span>
+      </a>
+      <button id="btn-mute" class="hud-btn" type="button" aria-pressed="false" title="切換自然音效開關">
+        <span id="mute-label">🔊 自然音效</span>
+      </button>
+    </div>
+
+    <div class="phase-pill">
+      <span id="phase-step" class="phase-step">階段 1/4</span>
+      <strong id="phase-title">採集築巢</strong>
+      <span id="weather-badge" class="weather-badge">☀️ 晴朗微風</span>
+    </div>
+
+    <div class="hud-right">
+      <div class="carry-chip">
+        <span class="chip-label">鳥喙叼著</span>
+        <strong id="beak-status">空空如也</strong>
+      </div>
+      <div class="carry-chip">
+        <span class="chip-label">離巢距離</span>
+        <strong id="nest-dist">0m</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Gentle Story & Guidance Banner -->
+  <div id="story-banner" class="story-banner" aria-live="polite">
+    <span id="story-icon">🌿</span>
+    <span id="story-text">先在老樟樹周圍收集樹枝、苔蘚與蛛絲，按 Q 開啟「鳥眼四色視覺」能看穿草叢與葉背！</span>
+  </div>
+
+  <!-- Center Action / Event Pop Callout -->
+  <div id="callout" class="callout" hidden></div>
+
+  <!-- Left Panel: Phase Progress OR Three Chicks Care Panel -->
+  <aside class="hud-side" aria-label="育兒與鳥巢狀態">
+    <!-- Phase 1: Nest Material Progress -->
+    <div id="panel-nest-build" class="side-card">
+      <div class="side-title">
+        <span>🪺 築巢材料清單</span>
+        <strong id="nest-progress-pct">0%</strong>
+      </div>
+      <ul class="mat-list">
+        <li><span>🪵 細樹枝（結構）</span><strong id="mat-twig">0/3</strong></li>
+        <li><span>🌿 柔軟苔蘚（保暖）</span><strong id="mat-moss">0/3</strong></li>
+        <li><span>🕸 黏合蛛絲（防風）</span><strong id="mat-silk">0/2</strong></li>
+      </ul>
+      <p class="side-tip">靠近發光材料按 <kbd>E</kbd> 叼取，飛回樹杈（或按 <kbd>F</kbd>）放入鳥巢！</p>
+    </div>
+
+    <!-- Phase 2: Incubation Panel -->
+    <div id="panel-incubate" class="side-card" hidden>
+      <div class="side-title">
+        <span>🥚 孵蛋中</span>
+        <strong id="egg-pct">0%</strong>
+      </div>
+      <div class="progress-track"><div id="egg-bar" class="progress-fill warm"></div></div>
+      <p class="side-tip">窩在鳥巢裡（按 <kbd>F</kbd>）溫暖三顆小蛋，靜靜等待「喀嚓」破殼吧！</p>
+    </div>
+
+    <!-- Phase 3 & 4: Three Chicks Panel -->
+    <div id="panel-chicks" class="side-card chicks-card" hidden>
+      <div class="side-title">
+        <span>🐣 三隻小寶貝（點擊或按 1/2/3 餵食）</span>
+        <span id="nest-clean-badge" class="clean-badge">整潔 ✨</span>
+      </div>
+      <div id="chicks-list" class="chicks-list">
+        <button class="chick-row" data-chick="0" type="button">
+          <div class="chick-head">
+            <strong id="chick-name-0">老大・大胃王</strong>
+            <span id="chick-stage-0" class="stage-tag">粉紅雛鳥</span>
+          </div>
+          <div class="chick-bars">
+            <label>飽足 <div class="mini-track"><div id="chick-hunger-0" class="mini-fill green"></div></div></label>
+            <label>成長 <div class="mini-track"><div id="chick-growth-0" class="mini-fill gold"></div></div></label>
+          </div>
+          <div id="chick-note-0" class="chick-note">啾啾啾！什麼都吃！</div>
+        </button>
+
+        <button class="chick-row" data-chick="1" type="button">
+          <div class="chick-head">
+            <strong id="chick-name-1">老二・美食家</strong>
+            <span id="chick-stage-1" class="stage-tag">粉紅雛鳥</span>
+          </div>
+          <div class="chick-bars">
+            <label>飽足 <div class="mini-track"><div id="chick-hunger-1" class="mini-fill green"></div></div></label>
+            <label>成長 <div class="mini-track"><div id="chick-growth-1" class="mini-fill gold"></div></div></label>
+          </div>
+          <div id="chick-note-1" class="chick-note">想吃：🪱 蚯蚓（1.5x）</div>
+        </button>
+
+        <button class="chick-row" data-chick="2" type="button">
+          <div class="chick-head">
+            <strong id="chick-name-2">老么・小害羞</strong>
+            <span id="chick-stage-2" class="stage-tag">粉紅雛鳥</span>
+          </div>
+          <div class="chick-bars">
+            <label>飽足 <div class="mini-track"><div id="chick-hunger-2" class="mini-fill green"></div></div></label>
+            <label>成長 <div class="mini-track"><div id="chick-growth-2" class="mini-fill gold"></div></div></label>
+          </div>
+          <div id="chick-note-2" class="chick-note">小小聲討食・有點怕冷</div>
+        </button>
+      </div>
+      <div id="clean-hint" class="clean-hint" hidden>✨ 巢邊有白色小便囊，靠近按 E 清理！</div>
+    </div>
+
+    <!-- Bird Sense Mini Guide -->
+    <div class="side-card sense-card">
+      <div class="side-title">
+        <span>👁 鳥眼感官狀態</span>
+        <strong id="uv-state-label">自然視野</strong>
+      </div>
+      <div id="sense-desc" class="sense-desc">
+        按 <kbd>Q</kbd> 切換四色紫外線視覺：看穿葉背毛毛蟲與地底蚯蚓聲波漣漪！
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Alert Card for Hawk / Rain Events -->
+  <div id="event-card" class="event-card" hidden>
+    <strong id="event-title">🦅 老鷹在空中盤旋！</strong>
+    <p id="event-desc">按 R 發出警戒叫聲讓雛鳥縮頭，或飛近老鷹威嚇驅趕！</p>
+  </div>
+
+  <!-- Bottom HUD: Flight Energy & Action Buttons -->
+  <div class="hud-bottom">
+    <div class="flight-bar">
+      <div class="energy-wrap">
+        <span>🪶 振翅體力</span>
+        <div class="bar-track"><div id="stamina-fill" class="bar-fill sky"></div></div>
+      </div>
+      <div id="altitude-pill" class="alt-pill">高度 14m · 滑翔中</div>
+    </div>
+
+    <div class="action-bar" aria-label="鳥媽媽互動按鍵">
+      <button id="btn-flap" class="act-btn" type="button">
+        <span>🪶</span>
+        <span>拍翅加速</span>
+        <kbd>Space</kbd>
+      </button>
+      <button id="btn-uv" class="act-btn uv" type="button">
+        <span>👁</span>
+        <span>鳥眼 UV</span>
+        <kbd>Q</kbd>
+      </button>
+      <button id="btn-action" class="act-btn primary" type="button">
+        <span>🪱</span>
+        <span id="action-label">啄取 / 餵食</span>
+        <kbd>E</kbd>
+      </button>
+      <button id="btn-home" class="act-btn" type="button">
+        <span>🪺</span>
+        <span id="home-label">回巢 / 遮雨</span>
+        <kbd>F</kbd>
+      </button>
+      <button id="btn-warn" class="act-btn warn" type="button">
+        <span>📢</span>
+        <span>警戒叫喚</span>
+        <kbd>R</kbd>
+      </button>
+    </div>
+
+    <div class="desktop-hint">
+      滑鼠移動或 <kbd>WASD</kbd> 飛行 · <kbd>Space</kbd> 拍翅 · <kbd>Q</kbd> 鳥眼四色視覺 · <kbd>E</kbd> 啄蟲／餵食／清理 · <kbd>F</kbd> 回巢／遮雨 · <kbd>R</kbd> 警戒驅鷹
+    </div>
+  </div>
+
+  <!-- Mobile Virtual Joystick -->
+  <div id="mobile-joy-zone" class="mobile-joy-zone" aria-label="虛擬飛行搖桿">
+    <div class="joy-base">
+      <div id="joy-knob" class="joy-knob"></div>
+    </div>
+    <span class="joy-hint">拖曳飛行</span>
+  </div>
+
+  <!-- Start Modal: Choose Taiwan Bird Species -->
+  <div id="start-overlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-badge">吉卜力清新自然 3D · 生態育兒模擬</div>
+      <h1>鳥媽媽模擬器 3D：羽翼與小巢</h1>
+      <p class="modal-lead">
+        化身台灣林間的一隻鳥媽媽：收集樹枝苔蘚築起溫暖小窩、孵出三隻性格各異的可愛雛鳥、開啟<strong>「鳥眼四色 UV 視覺」</strong>聽聲辨位找蚯蚓與毛毛蟲，平安陪伴牠們長大離巢首飛！
+      </p>
+
+      <div class="bird-picker" role="radiogroup" aria-label="選擇主角鳥媽媽">
+        <button class="bird-card active" data-bird="whiteeye" type="button">
+          <div class="bird-swatch whiteeye"></div>
+          <strong>綠繡眼</strong>
+          <span class="bird-trait">白眼眶小綠球</span>
+          <p>靈巧懸停超好飛，樹冠毛毛蟲與漿果 UV 螢光最清晰！</p>
+        </button>
+
+        <button class="bird-card" data-bird="swallow" type="button">
+          <div class="bird-swatch swallow"></div>
+          <strong>家燕</strong>
+          <span class="bird-trait">剪刀尾飛俠</span>
+          <p>高速滑翔省體力，鳥眼視覺附空中飛蟲預測光跡！</p>
+        </button>
+
+        <button class="bird-card" data-bird="magpie" type="button">
+          <div class="bird-swatch magpie"></div>
+          <strong>台灣藍鵲</strong>
+          <span class="bird-trait">寶藍長尾守護者</span>
+          <p>鳥喙一次可叼 <strong>2 份</strong>材料／蟲子，驅趕老鷹範圍加倍！</p>
+        </button>
+      </div>
+
+      <div class="sense-preview">
+        <strong>👁 獨家「鳥眼感官」體驗：</strong>
+        按下 <kbd>Q</kbd> 切換鳥類四色紫外線視覺，草叢裡的蟲子會泛起溫柔微光，地底蚯蚓會擴散出聲波漣漪；降落草地時小鳥還會歪頭側耳傾聽！
+      </div>
+
+      <button id="btn-start" class="btn-play" type="button">🌿 展翅起飛，開始築巢！</button>
+      <p id="webgl-warning" class="webgl-warning" hidden></p>
+    </div>
+  </div>
+
+  <!-- Finale Keepsake Postcard Modal -->
+  <div id="finale-overlay" class="modal-overlay" hidden>
+    <div class="modal-card postcard-card">
+      <div class="modal-badge success">🎉 三隻小寶貝全部成功離巢首飛！</div>
+      <h2 id="pc-title">森林五星級金牌鳥媽媽 🏆</h2>
+      <p id="pc-subtitle" class="modal-lead">
+        陽光灑過老樟樹梢，三隻羽翼豐滿的小鳥緊跟在你身後繞樹翱翔，展開屬於牠們的藍天旅程。
+      </p>
+
+      <div class="postcard-stats">
+        <div class="pc-box"><span>扮演鳥種</span><strong id="pc-bird">綠繡眼</strong></div>
+        <div class="pc-box"><span>育兒總時長</span><strong id="pc-time">04:12</strong></div>
+        <div class="pc-box"><span>捕獲蟲果數</span><strong id="pc-bugs">18 份</strong></div>
+        <div class="pc-box"><span>愛心挑食滿足</span><strong id="pc-cravings">4 次</strong></div>
+        <div class="pc-box"><span>護巢驅鷹／遮雨</span><strong id="pc-care">2 次</strong></div>
+        <div class="pc-box"><span>育兒評價</span><strong id="pc-stars">★★★★★</strong></div>
+      </div>
+
+      <div id="pc-notes" class="pc-notes"></div>
+
+      <div class="go-actions">
+        <button id="btn-continue-fly" class="btn-secondary" type="button">🌤 繼續陪小鳥自由飛</button>
+        <button id="btn-replay" class="btn-play" type="button">🔄 換一種鳥再養一窩</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

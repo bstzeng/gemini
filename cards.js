@@ -14,6 +14,17 @@
  */
 window.HUB_CARDS = [
   {
+    id: "mother-bird",
+    title: "鳥媽媽模擬器 3D：羽翼與小巢",
+    description: "吉卜力清新自然 3D 生態育兒遊戲！自選綠繡眼、家燕或台灣藍鵲，築巢、孵蛋、開啟鳥眼四色 UV 視覺捕蟲並陪伴三隻雛鳥離巢首飛。",
+    category: "經典遊戲",
+    icon: "feather",
+    accent: "emerald",
+    status: "active",
+    href: "./pages/mother-bird/",
+    tags: ["3D", "吉卜力風", "鳥眼視覺", "育兒"]
+  },
+  {
     id: "snitch-escape",
     title: "金探子大逃亡 3D：別抓我！",
     description: "暗黑雷雨夜 3D 魁地奇反套路模擬器！扮演精緻雕紋金探子在暴雨閃電與火炬看台間拖曳金光尾跡，貼臉嘲諷搜捕手並騙他們空中互撞。",
