@@ -58,6 +58,35 @@ const ORGAN_SVGS = {
     <path d="M52 58V50L46 45M52 50L58 45"/>
     <path d="M64 56V49L59 45M64 49L69 45" opacity="0.7"/>
   </svg>`,
+  male_repro: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="32" cy="48" rx="13" ry="16"/>
+    <path d="M36 33C42 29 48 34 48 45C48 54 44 61 38 63"/>
+    <path d="M46 38C50 28 54 20 62 17"/>
+    <ellipse cx="56" cy="44" rx="4.5" ry="3" fill="currentColor" opacity="0.8"/>
+    <path d="M56 47C56 54 63 55 61 63C59 68 65 69 66 72" opacity="0.8"/>
+  </svg>`,
+  female_repro: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 62V48M32 30C32 41 36 47 40 48C44 47 48 41 48 30C48 24 44 22 40 22C36 22 32 24 32 30Z"/>
+    <path d="M32 28C22 26 16 30 14 38M48 28C58 26 64 30 66 38"/>
+    <ellipse cx="18" cy="44" rx="5.5" ry="4"/>
+    <ellipse cx="62" cy="44" rx="5.5" ry="4"/>
+    <circle cx="62" cy="44" r="1.8" fill="currentColor"/>
+  </svg>`,
+  mitosis: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 22C15 22 12 31 12 40C12 49 15 58 26 58C34 58 37 52 40 50C43 52 46 58 54 58C65 58 68 49 68 40C68 31 65 22 54 22C46 22 43 28 40 30C37 28 34 22 26 22Z"/>
+    <circle cx="22" cy="40" r="2.2" fill="currentColor"/>
+    <circle cx="58" cy="40" r="2.2" fill="currentColor"/>
+    <path d="M24 40L36 33M24 40L36 47M56 40L44 33M56 40L44 47" opacity="0.6"/>
+    <path d="M36 31V37M36 43V49M44 31V37M44 43V49" stroke-width="2.2"/>
+  </svg>`,
+  meiosis: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="25" cy="25" r="11"/>
+    <circle cx="55" cy="25" r="11"/>
+    <circle cx="25" cy="55" r="11"/>
+    <circle cx="55" cy="55" r="11"/>
+    <path d="M22 22L28 28M28 22L22 28M52 22L58 28M58 22L52 28M22 52L28 58M28 52L22 58M52 52L58 58M58 52L52 58" opacity="0.8"/>
+    <path d="M36 25H44M36 55H44M25 36V44M55 36V44" stroke-dasharray="2 3" opacity="0.45"/>
+  </svg>`,
 };
 
 export class AppController {
@@ -105,7 +134,7 @@ export class AppController {
   }
 
   _initGallery() {
-    const systems = ['all', ...ORGANS_META.map((o) => o.systemZh)];
+    const systems = ['all', ...new Set(ORGANS_META.map((o) => o.systemZh))];
     this.filterContainer.innerHTML = '';
 
     systems.forEach((sys) => {
