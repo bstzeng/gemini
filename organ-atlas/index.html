@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人體器官機制 3D 動畫圖書館 | Anatomical Mechanism Atlas</title>
+  <meta
+    name="description"
+    content="生醫博物館風格的人體八大系統 3D 生理機制互動圖書館，涵蓋循環、呼吸、消化、泌尿、神經、骨骼肌肉、內分泌與免疫系統的巨觀切面與微觀運作動畫。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090c12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23d4a259' stroke-width='2.5'/%3E%3Cpath d='M32 18c-7 0-11 6-11 13 0 9 11 16 11 16s11-7 11-16c0-7-4-13-11-13z' fill='none' stroke='%23d94a58' stroke-width='3'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- ==================== GALLERY HOME VIEW ==================== -->
+  <main id="gallery-view" class="gallery-view" aria-label="人體器官機制圖書館畫廊">
+    <header class="gallery-header">
+      <div class="gallery-header-inner">
+        <div class="brand-kicker">ANATOMICAL MECHANISM ATLAS · COLLECTION I–VIII</div>
+        <h1 class="gallery-title">人體器官機制 3D 動畫圖書館</h1>
+        <p class="gallery-subtitle">
+          以獨立標本展台結合巨觀解剖剖面與微觀細胞運作，探索人體八大系統如何透過力學、電生理與生化訊號協同維繫生命。
+        </p>
+
+        <div class="gallery-toolbar">
+          <label class="search-box" for="gallery-search">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5" />
+              <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input
+              id="gallery-search"
+              type="search"
+              placeholder="搜尋器官、系統或生理機制（如：瓣膜、肺泡、胰島素、肌節）..."
+              autocomplete="off"
+            />
+          </label>
+          <div id="system-filters" class="filter-chips" role="tablist" aria-label="依生理系統篩選"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="gallery-grid-wrap">
+      <div id="gallery-grid" class="gallery-grid" aria-live="polite"></div>
+      <div id="gallery-empty" class="gallery-empty hidden">
+        找不到符合條件的標本，請嘗試其他關鍵字或重設系統篩選。
+      </div>
+    </section>
+
+    <footer class="gallery-footer">
+      <span>全模型以 Three.js 程序化幾何即時運算建構 · 支援即時剖面切換、生理參數模擬與分步運鏡導覽</span>
+      <span>教學與科學視覺化用途，非臨床醫療診斷依據</span>
+    </footer>
+  </main>
+
+  <!-- ==================== 3D SPECIMEN STAGE VIEW ==================== -->
+  <section id="stage-view" class="stage-view hidden" aria-label="3D 標本展台">
+    <div id="stage-canvas" class="stage-canvas"></div>
+    <div id="pins-layer" class="pins-layer" aria-label="3D 解剖結構標註點"></div>
+
+    <!-- Top Floating Bar -->
+    <header class="stage-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-gallery" type="button" class="hud-btn" title="返回圖書館畫廊">
+          <svg viewBox="0 0 18 18" fill="none" width="15" height="15" aria-hidden="true">
+            <path d="M11.5 3.5L6 9L11.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>圖書館</span>
+        </button>
+        <button id="btn-toggle-drawer" type="button" class="hud-btn" title="快速切換標本目錄" aria-expanded="false">
+          <svg viewBox="0 0 18 18" fill="none" width="15" height="15" aria-hidden="true">
+            <path d="M3 4.5H15M3 9H15M3 13.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span>標本目錄</span>
+        </button>
+
+        <div class="specimen-heading">
+          <span id="stage-catalog-no" class="catalog-tag">ATL-01</span>
+          <div class="specimen-titles">
+            <h2 id="stage-title-zh">心臟與雙循環瓣膜動力</h2>
+            <span id="stage-title-en" class="specimen-en">Human Heart &amp; Cardiac Cycle</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="segmented-control" role="group" aria-label="解剖透視模式">
+          <button type="button" class="seg-btn" data-view-mode="surface">外觀全貌</button>
+          <button type="button" class="seg-btn" data-view-mode="translucent">透視外殼</button>
+          <button type="button" class="seg-btn active" data-view-mode="cutaway">解剖剖面</button>
+        </div>
+        <button id="btn-toggle-labels" type="button" class="hud-btn active" title="顯示或隱藏 3D 結構標註">
+          3D 標註
+        </button>
+        <button id="btn-reset-cam" type="button" class="hud-btn" title="重置攝影機視角 (R)">
+          重置視角
+        </button>
+        <button id="btn-toggle-inspector" type="button" class="hud-btn mobile-only" title="開關資訊面板">
+          面板
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Quick-Switch Specimen Drawer -->
+    <aside id="quick-drawer" class="quick-drawer closed" aria-label="快速切換標本">
+      <div class="drawer-header">
+        <span>館藏標本 · 8 大系統</span>
+        <button id="btn-close-drawer" type="button" class="icon-close" aria-label="關閉目錄">&times;</button>
+      </div>
+      <div id="drawer-list" class="drawer-list"></div>
+    </aside>
+
+    <!-- Right Inspector Panel -->
+    <aside id="inspector-panel" class="inspector-panel" aria-label="標本分析與控制面板">
+      <div class="inspector-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="guide" role="tab" aria-selected="true">機制導覽</button>
+        <button type="button" class="tab-btn" data-tab="sim" role="tab" aria-selected="false">生理模擬</button>
+        <button type="button" class="tab-btn" data-tab="anatomy" role="tab" aria-selected="false">結構百科</button>
+      </div>
+
+      <div class="inspector-body">
+        <!-- Tab 1: Guided Mechanism Steps -->
+        <div id="tab-guide" class="tab-pane active">
+          <p id="inspector-summary" class="inspector-summary"></p>
+          <div class="section-row">
+            <span class="section-label">分步驟生理機制</span>
+            <span class="section-hint">點選步驟自動運鏡特寫</span>
+          </div>
+          <ol id="steps-list" class="steps-list"></ol>
+        </div>
+
+        <!-- Tab 2: Physiological Simulator -->
+        <div id="tab-sim" class="tab-pane">
+          <div class="section-label">即時生理數據儀表</div>
+          <div id="metrics-grid" class="metrics-grid"></div>
+
+          <div class="section-label">臨床／運動情境預設</div>
+          <div id="presets-row" class="presets-row"></div>
+          <p id="preset-note" class="preset-note"></p>
+
+          <div class="section-label">生理參數微調</div>
+          <div id="sliders-list" class="sliders-list"></div>
+        </div>
+
+        <!-- Tab 3: Anatomy Encyclopedia Card -->
+        <div id="tab-anatomy" class="tab-pane">
+          <div class="section-row">
+            <span class="section-label">點擊 3D 模型或下方結構檢視</span>
+          </div>
+          <div id="hotspot-pills" class="hotspot-pills"></div>
+          <article id="anatomy-card" class="anatomy-card">
+            <div class="anatomy-card-empty">
+              請點擊左側 3D 標本上的構造或編號標註點，檢視完整中英文學名、運作機制與臨床異常解析。
+            </div>
+          </article>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Floating Playback Bar -->
+    <div class="playback-bar" role="region" aria-label="動畫播放控制">
+      <button id="btn-play-pause" type="button" class="play-btn" title="播放 / 暫停 (Space)">
+        <span id="play-icon">❚❚</span>
+        <span id="play-label">暫停</span>
+      </button>
+
+      <div class="speed-control">
+        <span class="speed-caption">速率</span>
+        <input id="speed-slider" type="range" min="0.25" max="2.5" step="0.05" value="1" aria-label="播放速度" />
+        <span id="speed-value" class="mono-val">1.0×</span>
+      </div>
+
+      <div class="stage-hint">左鍵旋轉 · 滾輪縮放 · 點擊器官檢視百科</div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
