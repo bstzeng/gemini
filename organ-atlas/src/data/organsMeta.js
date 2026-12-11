@@ -848,4 +848,433 @@ export const ORGANS_META = [
       },
     ],
   },
+
+  {
+    id: 'male_repro',
+    catalogNo: 'ATL-09',
+    systemZh: '生殖系統',
+    systemEn: 'Male Reproductive System',
+    titleZh: '男性生殖構造與精子生成',
+    titleEn: 'Male Anatomy & Spermatogenesis',
+    subtitle: '睪丸曲細精管生精上皮、減數分化與副睪成熟游動機制',
+    accentHex: '#4f94c4',
+    scaleNote: '巨觀睪丸副睪剖面 ＋ 放大曲細精管生精層',
+    tags: ['男性生殖', '精子生成', '曲細精管', '副睪', '睪固酮'],
+    summary:
+      '睪丸內綿延數百公尺的曲細精管是人體產量最驚人的細胞工廠：在濾泡刺激素（FSH）與睪固酮雙重驅動下，精原幹細胞層層分化為具頂體與鞭毛的成熟精子，再於副睪獲得泳動能力。',
+    defaultCamera: { pos: [0.35, 0.4, 7.6], target: [0.35, 0.0, 0] },
+    presets: [
+      { id: 'normal', label: '正常生精穩態', values: { hormone: 1.0, tempC: 34.5 }, note: '陰囊維持約 34.5°C（低於體溫 2–3°C），睪固酮與 FSH 平衡，日產約 1 億隻精子。' },
+      { id: 'peak', label: '高荷爾蒙驅動', values: { hormone: 1.45, tempC: 34.2 }, note: '賽托利氏細胞營養供給充沛，精子成熟分化與鞭毛活力處於高峰。' },
+      { id: 'heat', label: '高溫熱壓力抑制', values: { hormone: 0.75, tempC: 37.8 }, note: '局部溫度逼近核心體溫會誘導生精細胞凋亡，顯著降低精子數量與活動力。' },
+    ],
+    controls: [
+      { key: 'hormone', label: 'FSH／睪固酮濃度', unit: '×', min: 0.35, max: 1.5, step: 0.05, defaultValue: 1.0 },
+      { key: 'tempC', label: '陰囊微環境溫度', unit: '°C', min: 33.5, max: 38.5, step: 0.1, defaultValue: 34.5 },
+    ],
+    computeMetrics(p) {
+      const h = p.hormone ?? 1.0;
+      const t = p.tempC ?? 34.5;
+      const heatPenalty = t > 35.8 ? Math.max(0.22, 1 - (t - 35.8) * 0.28) : 1.0;
+      const dailyM = Math.round(105 * h * heatPenalty);
+      const motility = Math.min(88, Math.max(18, Math.round(64 * (0.75 + h * 0.25) * heatPenalty)));
+      return [
+        { label: '日生精產量', value: dailyM, unit: '百萬/日', status: dailyM < 45 ? 'alert' : 'normal' },
+        { label: '前向活動力', value: motility, unit: '%', status: motility < 40 ? 'alert' : 'normal' },
+        { label: '生精週期', value: 74, unit: '天', status: t > 36.5 ? 'elevated' : 'normal' },
+      ];
+    },
+    steps: [
+      {
+        title: '曲細精管基底膜精原細胞增殖',
+        detail: '位於曲細精管外緣的精原細胞（2n）進行有絲分裂維持幹細胞庫，並向管腔內推進成為初級精母細胞。',
+        phaseRange: [0.0, 0.25],
+        camera: { pos: [-1.1, 0.2, 5.5], target: [-1.15, -0.05, 0] },
+        focusHotspot: 'seminiferous_tubules',
+      },
+      {
+        title: '生精上皮減數分裂與精子形成（微觀）',
+        detail: '放大視窗中，初級精母細胞歷經兩次減數分裂產生四個圓形單倍體精細胞（1n），接著在賽托利氏細胞呵護下長出鞭毛、濃縮細胞核並裝配酵素頂體。',
+        phaseRange: [0.25, 0.55],
+        camera: { pos: [2.05, 0.35, 3.8], target: [1.95, 0.05, 0] },
+        focusHotspot: 'spermatogenesis_micro',
+      },
+      {
+        title: '精子釋入管腔並進入副睪成熟',
+        detail: '剛脫離管壁的精子尚未具備受精能力，隨液流匯入睪丸網與長達 6 公尺的捲曲副睪，停留約兩週以獲得前向游動能力並暫存。',
+        phaseRange: [0.55, 0.8],
+        camera: { pos: [-0.4, 0.55, 5.2], target: [-0.55, 0.25, 0] },
+        focusHotspot: 'epididymis',
+      },
+      {
+        title: '輸精管平滑肌蠕動輸送與腺液混合',
+        detail: '反射觸發輸精管強勁蠕動，將成熟精子向上推送並與儲精囊及攝護腺分泌的果糖營養液、鹼性緩衝液混合形成精液。',
+        phaseRange: [0.8, 1.0],
+        camera: { pos: [0.35, 0.4, 7.6], target: [0.35, 0.0, 0] },
+        focusHotspot: 'vas_deferens',
+      },
+    ],
+    hotspots: [
+      {
+        id: 'seminiferous_tubules',
+        nameZh: '睪丸小葉與曲細精管',
+        nameEn: 'Testicular Lobules & Seminiferous Tubules',
+        position: [-1.45, -0.15, 0.35],
+        role: '精子的誕生地，單側睪丸被隔膜分為約 250 個小葉，內藏高度盤繞的微細管路。',
+        mechanism: '管間的萊氏間質細胞受黃體成長素（LH）刺激合成睪固酮，與 FSH 協同推動持續生精。',
+        clinical: '精索靜脈曲張會導致陰囊散熱不良、局部升溫，是男性不孕最常見的可矯正原因。',
+      },
+      {
+        id: 'epididymis',
+        nameZh: '副睪（頭、體、尾）',
+        nameEn: 'Epididymis',
+        position: [-0.58, 0.32, 0.3],
+        role: '緊貼睪丸後上緣的新月形捲曲導管，負責精子「職前訓練」與儲存。',
+        mechanism: '吸收多餘液體並分泌特定醣蛋白修飾精子膜表面，使其獲得鞭毛推進力與辨識卵子能力。',
+        clinical: '細菌逆行感染可引起急性副睪炎，伴隨陰囊紅腫與劇烈疼痛。',
+      },
+      {
+        id: 'vas_deferens',
+        nameZh: '輸精管與附屬腺體出口',
+        nameEn: 'Vas Deferens & Accessory Ducts',
+        position: [-0.32, 1.38, 0.14],
+        role: '具厚實三層平滑肌的輸送通道，將精子從副睪尾端送入骨盆腔尿道。',
+        mechanism: '射精時以高速蠕動波推送精子，與儲精囊果糖及攝護腺微鹼液匯流保護精子免受酸性環境傷害。',
+        clinical: '男性結紮手術即截斷綁紮輸精管以阻斷精子輸出，不影響睪固酮荷爾蒙分泌。',
+      },
+      {
+        id: 'spermatogenesis_micro',
+        nameZh: '曲細精管橫切面與精子變態（微觀）',
+        nameEn: 'Seminiferous Epithelium & Spermiogenesis',
+        position: [1.95, 0.15, 0.32],
+        role: '呈現由外而內的生精階梯：精原細胞 → 精母細胞 → 精細胞 → 游動精子。',
+        mechanism: '精子中段密集螺旋纏繞粒線體提供 ATP 驅動尾部軸絲微管擺動；頭部頂體攜帶溶解卵子透明帶的酵素。',
+        clinical: '血睪屏障由賽托利氏細胞緊密連接構成，能防止自身免疫系統攻擊具全新基因組合的單倍體精子。',
+      },
+    ],
+  },
+
+  {
+    id: 'female_repro',
+    catalogNo: 'ATL-10',
+    systemZh: '生殖系統',
+    systemEn: 'Female Reproductive System',
+    titleZh: '女性生殖週期與卵子排卵機制',
+    titleEn: 'Female Cycle, Oogenesis & Ovulation',
+    subtitle: '子宮內膜週期增生剝落、輸卵管傘部拾卵與卵巢濾泡排卵黃體化',
+    accentHex: '#d97383',
+    scaleNote: '巨觀子宮輸卵管剖面 ＋ 放大卵巢濾泡排卵',
+    tags: ['女性生殖', '卵子生成', '排卵週期', '黃體', '子宮內膜'],
+    summary:
+      '女性生殖系統以約 28 天為週期精準協奏：下視丘與腦下垂體透過 FSH 與 LH 浪潮喚醒卵巢濾泡成熟排卵，同時雌激素與黃體素同步將子宮內膜打造為富含血管的著床溫床。',
+    defaultCamera: { pos: [0.35, 0.4, 7.6], target: [0.35, 0.0, 0] },
+    presets: [
+      { id: 'follicular', label: '濾泡增生期 (D7)', values: { cycleDay: 7, lhSurge: 0.45 }, note: 'FSH 促使優勢濾泡成長並分泌雌激素，子宮內膜從月經後開始修復增厚。' },
+      { id: 'ovulation', label: '排卵日高峰 (D14)', values: { cycleDay: 14, lhSurge: 1.5 }, note: '雌激素正回饋引爆 LH 激增，成熟格拉夫氏濾泡破裂釋出次級卵母細胞進入輸卵管！' },
+      { id: 'luteal', label: '黃體分泌期 (D22)', values: { cycleDay: 22, lhSurge: 0.55 }, note: '破裂濾泡轉化為金色黃體大量分泌黃體素，子宮內膜達最厚且腺體充血等待著床。' },
+    ],
+    controls: [
+      { key: 'cycleDay', label: '月經／排卵週期天數', unit: '天', min: 1, max: 28, step: 1, defaultValue: 14 },
+      { key: 'lhSurge', label: 'LH 黃體成長素強度', unit: '×', min: 0.3, max: 1.6, step: 0.05, defaultValue: 1.2 },
+    ],
+    computeMetrics(p) {
+      const d = p.cycleDay ?? 14;
+      const lh = p.lhSurge ?? 1.2;
+      let phaseName = '濾泡期';
+      if (d <= 5) phaseName = '月經期';
+      else if (d >= 13 && d <= 15) phaseName = '排卵窗';
+      else if (d > 15) phaseName = '黃體期';
+
+      // Endometrial thickness peaks around day 21-24 (~12mm) and sheds days 1-5 (~3mm)
+      const endoMm = d <= 5
+        ? (6.5 - d * 0.7).toFixed(1)
+        : d <= 14
+          ? (3.5 + (d - 5) * 0.65).toFixed(1)
+          : (9.4 + Math.sin(((d - 14) / 14) * Math.PI) * 3.4).toFixed(1);
+
+      const bbt = d > 14 ? '36.8' : '36.4';
+      return [
+        { label: '週期階段', value: phaseName, unit: '', status: phaseName === '排卵窗' ? 'elevated' : 'normal' },
+        { label: '子宮內膜厚', value: endoMm, unit: 'mm', status: 'normal' },
+        { label: '基礎體溫', value: bbt, unit: '°C', status: lh > 1.35 && d >= 13 && d <= 15 ? 'elevated' : 'normal' },
+      ];
+    },
+    steps: [
+      {
+        title: '濾泡發育與子宮內膜增生修復',
+        detail: '週期前半段 FSH 驅動卵巢原始濾泡長大並形成濾泡腔，顆粒細胞分泌雌激素促使子宮內膜血管與厚度穩步增生。',
+        phaseRange: [0.0, 0.28],
+        camera: { pos: [2.05, 0.4, 3.8], target: [1.95, 0.1, 0] },
+        focusHotspot: 'ovarian_follicle',
+      },
+      {
+        title: 'LH 激增觸發成熟濾泡破裂排卵（微觀）',
+        detail: '第 14 天左右 LH 急劇飆升，促使成熟濾泡壁溶解破裂，包裹透明帶與放射冠的次級卵母細胞（暫停於減數分裂 II 中期）被優雅排出。',
+        phaseRange: [0.28, 0.56],
+        camera: { pos: [1.9, 0.25, 3.5], target: [1.95, 0.05, 0] },
+        focusHotspot: 'ovarian_follicle',
+      },
+      {
+        title: '輸卵管傘部掃拂拾卵與纖毛護送',
+        detail: '輸卵管末端的指狀傘部主動貼近卵巢表面掃入卵子，管內纖毛節律擺動將卵子推向壺腹部等待受精（受精後才完成第二次減數分裂）。',
+        phaseRange: [0.56, 0.78],
+        camera: { pos: [-0.6, 0.85, 5.2], target: [-0.75, 0.55, 0] },
+        focusHotspot: 'fallopian_tube',
+      },
+      {
+        title: '黃體分泌黃體素維持內膜著床溫床',
+        detail: '留於卵巢的濾泡壁轉化為金色黃體分泌黃體素，使子宮內膜腺體富含肝醣做好胚胎著床準備；若未受精，黃體退化將引發內膜剝落形成月經。',
+        phaseRange: [0.78, 1.0],
+        camera: { pos: [-1.1, 0.1, 5.4], target: [-1.15, -0.1, 0] },
+        focusHotspot: 'endometrium',
+      },
+    ],
+    hotspots: [
+      {
+        id: 'endometrium',
+        nameZh: '子宮肌層與子宮內膜',
+        nameEn: 'Myometrium & Endometrium',
+        position: [-1.25, -0.12, 0.35],
+        role: '孕育胚胎的強韌肌性器官，內襯隨荷爾蒙週期重塑的功能層內膜。',
+        mechanism: '雌激素負責內膜增厚、黃體素促使螺旋動脈捲曲與腺體分泌營養液，未著床時血管痙攣引發規則月經剝落。',
+        clinical: '子宮內膜異位症是指內膜組織異常生長於子宮腔外（如卵巢形成巧克力囊腫），引起經痛與不孕。',
+      },
+      {
+        id: 'fallopian_tube',
+        nameZh: '輸卵管與傘部',
+        nameEn: 'Fallopian Tube & Fimbriae',
+        position: [-0.42, 0.82, 0.22],
+        role: '銜接卵巢與子宮的受精通道，外端傘部如同花瓣般捕捉剛排出的卵子。',
+        mechanism: '壺腹部是精子與卵子相遇受精的典型位置；受精卵隨後邊進行卵裂邊沿纖毛水流移動 3–5 天抵達子宮。',
+        clinical: '輸卵管發炎沾黏可能阻礙胚胎通行，導致受精卵在管內著床形成危險的子宮外孕。',
+      },
+      {
+        id: 'cervix',
+        nameZh: '子宮頸與黏液栓',
+        nameEn: 'Cervix & Cervical Mucus',
+        position: [-1.25, -1.12, 0.22],
+        role: '子宮下端狹窄門戶，負責防禦病原並依週期調控精子通行。',
+        mechanism: '排卵期受高雌激素影響，子宮頸黏液變得清澈稀薄呈拉絲狀以利精子游入；黃體期則轉為濃稠黏液栓封閉。',
+        clinical: '定期子宮頸抹片與 HPV 疫苗接種能有效預防高危型人類乳突病毒引起的子宮頸癌變。',
+      },
+      {
+        id: 'ovarian_follicle',
+        nameZh: '卵巢濾泡發育、排卵與黃體（微觀）',
+        nameEn: 'Folliculogenesis, Ovulation & Corpus Luteum',
+        position: [1.95, 0.18, 0.32],
+        role: '卵子成熟與女性荷爾蒙分泌中心，呈現單一週期由濾泡到黃體的完整演變。',
+        mechanism: '女性出生時即儲備所有原始卵母細胞，每月挑選優勢濾泡完成排卵，並透過黃體分泌黃體素維持早期妊娠。',
+        clinical: '多囊性卵巢症候群（PCOS）會因荷爾蒙失衡使濾泡停滯在未成熟階段，造成排卵稀發或月經不規則。',
+      },
+    ],
+  },
+
+  {
+    id: 'mitosis',
+    catalogNo: 'ATL-11',
+    systemZh: '細胞分裂',
+    systemEn: 'Cell Biology Course',
+    titleZh: '細胞有絲分裂（體細胞增殖）',
+    titleEn: 'Mitosis & Cytokinesis',
+    subtitle: '前期凝縮紡錘體 → 中期赤道板排列 → 後期分體分離 → 末期收縮環胞質分裂',
+    accentHex: '#58c796',
+    scaleNote: '完整細胞週期 3D 動態演進（2n → 2 × 2n）',
+    tags: ['細胞分裂', '有絲分裂', '紡錘體', '姊妹染色分體', '胞質分裂'],
+    summary:
+      '人體每天有數百億個體細胞透過有絲分裂完成生長與組織修復：已複製的姊妹染色分體在微管紡錘體精密拉引下均分至兩極，最終由肌動蛋白收縮環勒斷為兩個遺傳完全相同的二倍體（2n）子細胞。',
+    defaultCamera: { pos: [0.0, 0.55, 7.2], target: [0.0, 0.0, 0] },
+    presets: [
+      { id: 'repair', label: '正常組織修復', values: { cycleSpeed: 1.0, checkpoint: 1.0 }, note: '紡錘體組裝檢查點嚴格把關，確認每條染色體雙向附著後才啟動後期分離。' },
+      { id: 'embryo', label: '胚胎快速增殖', values: { cycleSpeed: 1.75, checkpoint: 1.0 }, note: '早期胚胎與腸道上皮細胞高速週期分裂，但仍維持精準染色體均分。' },
+      { id: 'aneuploidy', label: '檢查點失調警示', values: { cycleSpeed: 1.6, checkpoint: 0.3 }, note: '紡錘體檢查點失效會導致染色體未對齊即搶先分離，容易產生非整倍體與癌變風險。' },
+    ],
+    controls: [
+      { key: 'cycleSpeed', label: '分裂週期推進速率', unit: '×', min: 0.35, max: 2.0, step: 0.05, defaultValue: 1.0 },
+      { key: 'checkpoint', label: '紡錘體檢查點精準度', unit: '%', min: 0.25, max: 1.0, step: 0.05, defaultValue: 1.0, displayScale: 100 },
+    ],
+    computeMetrics(p) {
+      const sp = p.cycleSpeed ?? 1.0;
+      const ck = p.checkpoint ?? 1.0;
+      const fidelity = (92 + ck * 7.9).toFixed(1);
+      const mins = Math.round(62 / sp);
+      return [
+        { label: '子細胞倍數', value: '2n → 2n', unit: '', status: ck < 0.5 ? 'alert' : 'normal' },
+        { label: '均分保真度', value: fidelity, unit: '%', status: ck < 0.6 ? 'alert' : 'normal' },
+        { label: 'M 期耗時', value: mins, unit: '分', status: sp > 1.5 ? 'elevated' : 'normal' },
+      ];
+    },
+    steps: [
+      {
+        title: '前期 (Prophase)：染色體凝縮與核膜瓦解',
+        detail: '已於 S 期完成 DNA 複製的染色質緊密纏繞為清晰 X 型姊妹染色分體；成對中心體移向兩極並放射微管形成紡錘體，核膜同步解體。',
+        phaseRange: [0.0, 0.25],
+        camera: { pos: [0.2, 0.55, 6.2], target: [0, 0, 0] },
+        focusHotspot: 'chromosomes_mitosis',
+      },
+      {
+        title: '中期 (Metaphase)：赤道板精準排隊檢查',
+        detail: '兩極紡錘絲精準抓住每條染色體著絲點上的動粒，拔河平衡後將所有染色體整齊排列於細胞中央「赤道板」，通過檢查點放行。',
+        phaseRange: [0.25, 0.5],
+        camera: { pos: [0.0, 0.2, 5.5], target: [0, 0, 0] },
+        focusHotspot: 'spindle_fibers',
+      },
+      {
+        title: '後期 (Anaphase)：著絲點分裂拉向兩極',
+        detail: '分離酶剪斷黏連蛋白，姊妹染色分體瞬間分家成為獨立染色體，在動粒馬達蛋白與微管解聚牽引下同步奔向細胞兩極。',
+        phaseRange: [0.5, 0.75],
+        camera: { pos: [0.1, 0.5, 6.6], target: [0, 0, 0] },
+        focusHotspot: 'centrosomes',
+      },
+      {
+        title: '末期與胞質分裂 (Telophase & Cytokinesis)',
+        detail: '兩極染色體周圍重新組裝核膜，同時細胞赤道處由肌動蛋白與肌球蛋白組成的「收縮環」向內勒緊分裂溝，完整一分為二！',
+        phaseRange: [0.75, 1.0],
+        camera: { pos: [0.0, 0.55, 7.2], target: [0, 0, 0] },
+        focusHotspot: 'cleavage_furrow',
+      },
+    ],
+    hotspots: [
+      {
+        id: 'chromosomes_mitosis',
+        nameZh: '姊妹染色分體與著絲點',
+        nameEn: 'Sister Chromatids & Kinetochore',
+        position: [0.0, 0.45, 0.32],
+        role: '攜帶完全相同 DNA 序列的成對複本，於著絲點緊密相連。',
+        mechanism: '動粒蛋白複合體作為微管掛鉤，能感測兩極張力是否對稱，避免兩份拷貝誤落同一子細胞。',
+        clinical: '分離錯誤會導致子細胞染色體數目異常，是許多惡性腫瘤基因組不穩定的關鍵特徵。',
+      },
+      {
+        id: 'centrosomes',
+        nameZh: '中心體與星狀體',
+        nameEn: 'Centrosomes & Astral Microtubules',
+        position: [-1.75, 0.15, 0.15],
+        role: '動物細胞的微管組織中心（MTOC），建立分裂兩極的幾何軸線。',
+        mechanism: '內含相互垂直的一對中心粒，向四方核化出動態微管固定分裂軸並產生拉力。',
+        clinical: '某些癌細胞出現過多中心體會形成多極紡錘體，造成嚴重基因失衡。',
+      },
+      {
+        id: 'spindle_fibers',
+        nameZh: '微管紡錘體',
+        nameEn: 'Mitotic Spindle Apparatus',
+        position: [0.95, 0.78, 0.15],
+        role: '由微管蛋白動態組裝而成的奈米級染色體分選機械臂。',
+        mechanism: '極間微管相互推開拉長細胞，動粒微管則在後期從端點解聚縮短把染色體拉回兩極。',
+        clinical: '紫杉醇（Paclitaxel）等化療藥物即透過鎖死微管動態解聚，讓快速分裂的癌細胞停滯於中期而凋亡。',
+      },
+      {
+        id: 'cleavage_furrow',
+        nameZh: '收縮環與分裂溝',
+        nameEn: 'Actin-Myosin Contractile Ring',
+        position: [0.0, -1.18, 0.25],
+        role: '胞質分裂的最後一刀，將一個母細胞物理切分為兩個獨立子細胞。',
+        mechanism: '類似束口袋拉繩，由細胞膜內側的肌動蛋白絲與肌球蛋白 II 滑動收縮向內緊束。',
+        clinical: '胞質分裂失敗會形成雙核四倍體（4n）細胞，提高後續染色體混亂的風險。',
+      },
+    ],
+  },
+
+  {
+    id: 'meiosis',
+    catalogNo: 'ATL-12',
+    systemZh: '細胞分裂',
+    systemEn: 'Cell Biology Course',
+    titleZh: '減數分裂與生殖細胞基因重組',
+    titleEn: 'Meiosis & Genetic Crossing-Over',
+    subtitle: '同源染色體聯會互換（Crossing-Over）→ 兩次連續分裂產出 4 個單倍體配子',
+    accentHex: '#e09b54',
+    scaleNote: '配子形成遺傳核心（2n → 4 × 1n 基因重組）',
+    tags: ['減數分裂', '基因互換', '同源染色體', '單倍體配子', '遺傳多樣性'],
+    summary:
+      '專屬於生殖細胞生成的兩段式分裂：減數分裂 I 讓父源與母源同源染色體緊密聯會並交換 DNA 片段（基因重組）後減半分配，減數分裂 II 再拆開姊妹染色分體，最終產生 4 個獨一無二的單倍體（1n）配子。',
+    defaultCamera: { pos: [0.0, 0.5, 7.8], target: [0.0, 0.0, 0] },
+    presets: [
+      { id: 'standard', label: '標準減數分裂', values: { crossover: 1.0, accuracy: 1.0 }, note: '每對同源染色體發生穩定互換與精準分配，產出 4 個正常 1n 生殖細胞。' },
+      { id: 'high_recomb', label: '高頻基因重組', values: { crossover: 1.6, accuracy: 1.0 }, note: '聯會處形成多個交叉點（Chiasmata）劇烈洗牌，大幅提升後代遺傳多樣性。' },
+      { id: 'nondisjunction', label: '無分離異常警示', values: { crossover: 0.85, accuracy: 0.3 }, note: '同源染色體未能正常分開（Nondisjunction），產生多一條或少一條染色體的異常配子。' },
+    ],
+    controls: [
+      { key: 'crossover', label: '基因互換強度 (Crossing-Over)', unit: '×', min: 0.2, max: 1.6, step: 0.05, defaultValue: 1.0 },
+      { key: 'accuracy', label: '同源分離精準度', unit: '%', min: 0.25, max: 1.0, step: 0.05, defaultValue: 1.0, displayScale: 100 },
+    ],
+    computeMetrics(p) {
+      const co = p.crossover ?? 1.0;
+      const acc = p.accuracy ?? 1.0;
+      const recombPct = Math.min(99, Math.round(45 + co * 32));
+      const normalGametes = acc < 0.55 ? '2/4 (異常)' : '4/4 (1n)';
+      return [
+        { label: '倍數減半', value: '2n → 4×1n', unit: '', status: acc < 0.55 ? 'alert' : 'normal' },
+        { label: '重組多樣性', value: recombPct, unit: '%', status: 'normal' },
+        { label: '正常配子比', value: normalGametes, unit: '', status: acc < 0.55 ? 'alert' : 'normal' },
+      ];
+    },
+    steps: [
+      {
+        title: '減數分裂 I 前期：聯會四分體與基因互換',
+        detail: '父源（湛藍）與母源（珊瑚紅）同源染色體精準配對形成四分體，發光交叉點處斷裂並彼此交換 DNA 區段，誕生全新的雙色重組染色體！',
+        phaseRange: [0.0, 0.28],
+        camera: { pos: [0.0, 0.35, 5.4], target: [0, 0, 0] },
+        focusHotspot: 'chiasma_crossover',
+      },
+      {
+        title: '減數分裂 I 後期：同源染色體分離減半',
+        detail: '紡錘體將成對的同源染色體整組拉向相反兩極（著絲點此時尚未斷開），分裂為兩個僅含一半染色體數目（1n）的次級生殖母細胞。',
+        phaseRange: [0.28, 0.56],
+        camera: { pos: [0.0, 0.45, 7.0], target: [0, 0, 0] },
+        focusHotspot: 'homologous_pair',
+      },
+      {
+        title: '減數分裂 II：兩個細胞同步拆開染色分體',
+        detail: '不經再次 DNA 複製，兩個單倍體子細胞立即進入類似有絲分裂的第二次分裂，垂直建立新紡錘體拉開重組後的姊妹染色分體。',
+        phaseRange: [0.56, 0.8],
+        camera: { pos: [0.0, 0.5, 7.6], target: [0, 0, 0] },
+        focusHotspot: 'meiosis_ii_spindle',
+      },
+      {
+        title: '產出 4 個基因各異的單倍體（1n）配子',
+        detail: '最終形成四個遺傳組合皆不相同的單倍體細胞（在男性成為 4 隻精子；女性則經不均等胞質分裂形成 1 顆營養飽滿的卵子與極體），確保受精後恢復 2n。',
+        phaseRange: [0.8, 1.0],
+        camera: { pos: [0.0, 0.5, 7.8], target: [0, 0, 0] },
+        focusHotspot: 'haploid_gametes',
+      },
+    ],
+    hotspots: [
+      {
+        id: 'chiasma_crossover',
+        nameZh: '聯會複合體與基因互換點 (Chiasma)',
+        nameEn: 'Synaptonemal Complex & Crossing-Over',
+        position: [0.0, 0.25, 0.35],
+        role: '同源染色體非姊妹染色分體之間進行等位基因交換的物理交叉橋樑。',
+        mechanism: '藉由程式化雙股斷裂與同源重組修復，將父母雙方的基因模組重新排列組合。',
+        clinical: '交叉點同時像別針般維繫同源染色體配對穩定；缺乏互換反而容易引發後續分離出錯。',
+      },
+      {
+        id: 'homologous_pair',
+        nameZh: '父源／母源同源染色體',
+        nameEn: 'Paternal & Maternal Homologous Pair',
+        position: [-0.95, 0.55, 0.25],
+        role: '一對形態大小相同、分別承襲自父親與母親的同源染色體。',
+        mechanism: '減數分裂 I 中期在赤道板隨機朝向排列（獨立分配律），單人類 23 對染色體即可產生超過 838 萬種組合。',
+        clinical: '若第 21 對同源染色體於減數分裂 I 發生「無分離」，受精後將導致 21 三染色體症（唐氏症）。',
+      },
+      {
+        id: 'meiosis_ii_spindle',
+        nameZh: '減數分裂 II 紡錘體',
+        nameEn: 'Meiosis II Secondary Spindles',
+        position: [1.35, 0.55, 0.2],
+        role: '負責在兩個次級細胞中同步執行第二次分離的微管裝置。',
+        mechanism: '此時著絲點終於裂開，將已帶有互換基因片段的姊妹染色分體分配至最終四個配子。',
+        clinical: '女性卵母細胞在排卵時會暫停於減數分裂 II 中期，直到精子穿透受精的那一刻才被鈣波喚醒完成分裂。',
+      },
+      {
+        id: 'haploid_gametes',
+        nameZh: '四個單倍體配子 (4 × 1n)',
+        nameEn: 'Four Genetically Unique Haploid Gametes',
+        position: [1.35, -0.95, 0.25],
+        role: '減數分裂的最終成果：每個配子攜帶一套完整單倍體基因組（人類 n=23）。',
+        mechanism: '結合精卵受精後恢復為 46 條二倍體，同時保留跨世代演化的遺傳變異潛能。',
+        clinical: '男性四個細胞均等分化為精子；女性透過極體排出多餘染色體，將絕大部分細胞質與粒線體集中留給單一卵子。',
+      },
+    ],
+  },
 ];
+
