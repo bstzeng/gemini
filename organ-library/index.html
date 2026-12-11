@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人體器官機制 3D 動畫圖書館</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1220;color:#e8eefc;font-family:system-ui,"Noto Sans TC",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  .panel{position:fixed;background:rgba(15,24,45,.88);border:1px solid #2a3a63;border-radius:12px;padding:12px;backdrop-filter:blur(6px)}
+  #left{top:12px;left:12px;width:210px}
+  #right{top:12px;right:12px;width:290px;max-height:calc(100% - 100px);overflow:auto}
+  #bottom{bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center}
+  h1{font-size:15px;margin:0 0 8px}
+  h2{font-size:16px;margin:0 0 6px;color:#7fc4ff}
+  button{background:#1d2c52;color:#e8eefc;border:1px solid #3a4e85;border-radius:8px;padding:8px 10px;cursor:pointer;width:100%;margin:3px 0;text-align:left}
+  button.active{background:#2f6fe0;border-color:#7fb0ff}
+  #bottom button{width:auto;text-align:center}
+  ol{padding-left:20px;margin:6px 0}
+  li{margin:6px 0;opacity:.55;cursor:pointer;font-size:13px;line-height:1.5}
+  li.on{opacity:1;color:#ffd479}
+  #info{font-size:13px;line-height:1.6;color:#cfe0ff;border-top:1px solid #2a3a63;margin-top:8px;padding-top:8px}
+  small{color:#8fa3cc}
+  @media(max-width:700px){#right{width:auto;left:12px;top:auto;bottom:70px;max-height:35%}#left{width:150px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="left" class="panel"><h1>🫀 器官機制圖書館</h1><div id="menu"></div><small>拖曳旋轉・滾輪縮放・點擊器官看說明</small></div>
+<div id="right" class="panel"><h2 id="title"></h2><div id="desc"></div><ol id="steps"></ol><div id="info">點擊 3D 模型中的器官查看說明。</div></div>
+<div id="bottom" class="panel">
+  <button id="play">⏸ 暫停</button>
+  <label>速度 <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1"> <span id="sv">1.0×</span></label>
+  <label><input id="ghost" type="checkbox" checked> 透明人體輪廓</label>
+</div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
