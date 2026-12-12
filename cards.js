@@ -14,6 +14,17 @@
  */
 window.HUB_CARDS = [
   {
+    id: "signal-simulator",
+    title: "電子訊號傳送模擬器",
+    description: "按下 Enter 到螢幕出現第一段 AI 回覆之間究竟發生了什麼？用同一句 prompt 追蹤主機板差動波形、有線／Wi-Fi 切換、光纖路由封包與多 GPU 推論串流。",
+    category: "密碼通訊",
+    icon: "waveform",
+    accent: "cyan",
+    status: "active",
+    href: "./pages/signal-simulator/",
+    tags: ["主機板", "有線/Wi-Fi", "光纖路由", "多GPU推論"]
+  },
+  {
     id: "mother-bird",
     title: "鳥媽媽模擬器 3D：羽翼與小巢",
     description: "吉卜力清新自然 3D 生態育兒遊戲！自選綠繡眼、家燕或台灣藍鵲，築巢、孵蛋、開啟鳥眼四色 UV 視覺捕蟲並陪伴三隻雛鳥離巢首飛。",
