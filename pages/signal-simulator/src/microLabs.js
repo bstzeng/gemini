@@ -375,10 +375,11 @@ export class PacketLab {
  * 實驗室 3：資料中心分詞、Prefill / Decode 與單／雙 GPU 可心算小矩陣實驗室
  */
 export class GpuMatrixLab {
-  constructor(rootEl) {
+  constructor(rootEl, { onModeChange } = {}) {
     this.root = rootEl;
+    this.onModeChange = onModeChange || (() => {});
     this.promptText = '天空為什麼是藍色的？';
-    this.gpuMode = 'single'; // 'single' | 'dual'
+    this.gpuMode = 'dual'; // default dual so 3D NVLink 8+7=15 is immediately vivid, toggleable to single
     this.selectedRow = 0;
     this.selectedCol = 0;
     this.animStage = 3; // 0=HBM讀取, 1=MAC運算, 2=互連等待交換, 3=寫出結果
@@ -583,11 +584,13 @@ export class GpuMatrixLab {
     this.root.querySelector('#gpuModeSingle').addEventListener('click', () => {
       this.gpuMode = 'single';
       this.animStage = 3;
+      this.onModeChange('single');
       this._render();
     });
     this.root.querySelector('#gpuModeDual').addEventListener('click', () => {
       this.gpuMode = 'dual';
       this.animStage = 3;
+      this.onModeChange('dual');
       this._render();
     });
     this.root.querySelector('#gpuReplayBtn').addEventListener('click', () => this._playMatrixAnim());
