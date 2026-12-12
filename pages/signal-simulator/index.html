@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電子訊號傳送模擬器 — 從按下 Enter 到 AI 回覆出現</title>
+  <title>3D 電子訊號傳送模擬器 — 化身訊號穿梭主機板、CPU 電晶體、光纖與多 GPU</title>
   <meta
     name="description"
-    content="繁體中文互動教學網站：追蹤在家裡電腦按下 Enter 送出 prompt 後，訊號如何穿越主機板、有線／Wi-Fi、光纖到府與資料中心多 GPU 推論，再串流回傳螢幕的完整旅程。"
+    content="全 3D 賽博互動教學網站：扮演電子、電磁波與雷射光子，親自穿梭主機板、開蓋深入 CPU 矽晶圓與 CMOS 電晶體、有線／Wi-Fi、光纖全反射隧道與資料中心雙 GPU 推論。"
   />
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a12'/%3E%3Cpath d='M10 34h12l6-16 8 30 6-14h12' fill='none' stroke='%2322d3ee' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='34' r='4.5' fill='%23f59e0b'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Cpath d='M10 34h12l6-16 8 30 6-14h12' fill='none' stroke='%2322d3ee' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='34' r='4.5' fill='%23f59e0b'/%3E%3C/svg%3E"
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,233 +20,176 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <!-- Top Navigation Bar (Matches Gemini Hub conventions) -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="back-link" href="../../">← 返回 Gemini Hub</a>
-      <div class="top-brand">
-        <span class="top-code">SIGNAL SIMULATOR · END-TO-END</span>
+  <!-- ==================== FULLSCREEN 3D STAGE ==================== -->
+  <div id="stage3d" class="stage3d" aria-label="3D 電子訊號穿梭世界"></div>
+
+  <!-- ==================== TOP FLOATING HUD BAR ==================== -->
+  <header class="hud-topbar">
+    <div class="hud-top-left">
+      <a class="hud-back" href="../../">← 返回 Gemini Hub</a>
+      <div class="hud-title-box">
+        <span class="hud-tag">3D SIGNAL RIDE</span>
         <h1>電子訊號傳送模擬器</h1>
       </div>
-      <div class="top-actions">
-        <button id="openRefsBtn" type="button" class="top-btn">
-          📚 技術資料來源
-        </button>
+
+      <div class="hud-seg" role="group" aria-label="切換有線或 Wi-Fi 路徑">
+        <button id="modeWiredBtn" type="button" class="seg-btn active" data-mode="wired">有線 1000BASE-T</button>
+        <button id="modeWifiBtn" type="button" class="seg-btn" data-mode="wifi">Wi-Fi 6 (5GHz)</button>
       </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-seg" role="group" aria-label="攝影機視角模式">
+        <button id="camRideBtn" type="button" class="seg-btn active" data-cam="ride">🎢 扮演訊號視角</button>
+        <button id="camOverviewBtn" type="button" class="seg-btn" data-cam="overview">🌐 3D 上帝視角</button>
+      </div>
+
+      <div class="realm-pills" id="realmPills" role="group" aria-label="3D 區域快速傳送">
+        <button type="button" class="realm-btn" data-realm="motherboard">主機板</button>
+        <button type="button" class="realm-btn" data-realm="cpu">微觀 CPU</button>
+        <button type="button" class="realm-btn" data-realm="lan">有線/Wi-Fi</button>
+        <button type="button" class="realm-btn" data-realm="fiber">光纖隧道</button>
+        <button type="button" class="realm-btn" data-realm="gpu">雙 GPU</button>
+      </div>
+
+      <button id="toggleDrawerBtn" type="button" class="hud-pill-btn cyan-border">🧪 互動實驗室</button>
+      <button id="openRefsBtn" type="button" class="hud-pill-btn">📚 來源</button>
     </div>
   </header>
 
-  <main class="shell">
-    <!-- ==================== 1. HOME PC TERMINAL & START EXPERIENCE ==================== -->
-    <section class="hero-terminal-grid" aria-label="家用電腦提問視窗與即時狀態">
-      <div class="terminal-card">
-        <div class="terminal-head">
-          <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="term-title">家用電腦螢幕 · AI 對話視窗（純瀏覽器本地模擬）</span>
-          <span class="term-proto">HTTPS / HTTP2 · TLS 1.3 已建立連線 · t = 0 ms 起算</span>
-        </div>
-
-        <div class="chat-stage" id="homeChatStage">
-          <div class="chat-question-banner">
-            核心問題：「我在家裡的電腦按下 <strong>Enter</strong> 送出一句 prompt，到螢幕出現第一段 AI 回覆，中間究竟發生了什麼？」
-          </div>
-
-          <div id="chatLog" class="chat-log" aria-live="polite">
-            <div class="chat-hint" id="chatWaitingHint">
-              下方輸入框已打好預設提問。請直接按下鍵盤 <strong>Enter</strong> 鍵，或點擊右側送出鈕啟動全流程訊號追蹤。
-            </div>
-          </div>
-
-          <form id="promptForm" class="prompt-input-row">
-            <label class="sr-only" for="promptInput">輸入給 AI 的提問</label>
-            <input
-              id="promptInput"
-              type="text"
-              value="天空為什麼是藍色的？"
-              maxlength="60"
-              autocomplete="off"
-            />
-            <button id="sendEnterBtn" type="submit" class="enter-btn">
-              <span>↵ 按下 Enter 送出</span>
-            </button>
-          </form>
-        </div>
+  <!-- ==================== START PROMPT OVERLAY (PRESS ENTER TO LAUNCH!) ==================== -->
+  <section id="startOverlay" class="start-overlay" aria-label="起始提問視窗">
+    <div class="start-card">
+      <div class="start-kicker">3D 沉浸式物理訊號旅程 · 純瀏覽器本地模擬</div>
+      <h2>按下 Enter，化身訊號親自出發！</h2>
+      <p class="start-desc">
+        「我在家裡的電腦按下 <strong>Enter</strong> 送出一句 prompt，到螢幕出現第一段 AI 回覆，中間究竟發生了什麼？」
+        你將化身青色電脈衝，親歷<strong>主機板走線 → CPU 散熱蓋打開進入 CMOS 電晶體 → 有線／Wi-Fi → 全反射光纖隧道 → 雙 GPU 矩陣推論</strong>，再化作琥珀光流飆回家中螢幕！
+      </p>
+      <form id="startPromptForm" class="start-form">
+        <label class="sr-only" for="promptInput">輸入提問</label>
+        <input id="promptInput" type="text" value="天空為什麼是藍色的？" maxlength="60" autocomplete="off" />
+        <button id="sendEnterBtn" type="submit" class="launch-btn">↵ 按下 Enter 化身訊號出發</button>
+      </form>
+      <div class="start-tips">
+        <span>預設先走<strong>有線 1000BASE-T</strong>（上方隨時切 Wi-Fi 6）</span>
+        <span>·</span>
+        <span>滑鼠拖曳／觸控可隨時自由環視 3D 場景</span>
       </div>
+    </div>
+  </section>
 
-      <!-- Dual-Scale Clocks & Mode Switcher -->
-      <aside class="telemetry-card" aria-label="連線模式與雙尺度計時儀表">
-        <div class="mode-switch-block">
-          <div class="block-label">家用區網連線路徑（隨時切換、保持同一句 Prompt）</div>
-          <div class="mode-toggle" role="group" aria-label="切換有線或 Wi-Fi 路徑">
-            <button id="modeWiredBtn" type="button" class="mode-btn active" data-mode="wired">
-              <strong>有線乙太網路</strong>
-              <span>1000BASE-T · Cat6 雙絞線</span>
-            </button>
-            <button id="modeWifiBtn" type="button" class="mode-btn" data-mode="wifi">
-              <strong>Wi-Fi 6 無線</strong>
-              <span>5 GHz OFDM · 基地台 AP</span>
-            </button>
-          </div>
-        </div>
+  <!-- ==================== FLOATING HOME PC CHAT MIRROR (TOP-LEFT AFTER LAUNCH) ==================== -->
+  <aside id="miniChatCard" class="mini-chat-card hidden" aria-label="家中電腦螢幕即時對話">
+    <div class="mini-chat-head">
+      <span class="dot cyan"></span>
+      <strong>家用電腦螢幕（HTTPS / TLS 1.3 已連線）</strong>
+      <button id="reopenPromptBtn" type="button" class="mini-edit-btn" title="修改題目或重送">重送</button>
+    </div>
+    <div id="chatLog" class="mini-chat-log" aria-live="polite"></div>
+  </aside>
 
-        <div class="clock-grid">
-          <div class="clock-box">
-            <span class="clock-label">教學播放時間</span>
-            <strong id="playTimeReadout" class="mono">00:00.0 / 00:35.0</strong>
-          </div>
-          <div class="clock-box highlight">
-            <span class="clock-label">示意真實耗時（假設值）</span>
-            <strong id="simTimeReadout" class="mono cyan">0.0 ms</strong>
-            <small id="simScaleNote">全程毫秒尺度｜板上單段為奈秒 (ns)</small>
-          </div>
-        </div>
+  <!-- ==================== FLOATING 3D MINIMAP ==================== -->
+  <div id="minimapBox" class="minimap-box" aria-label="3D 世界小地圖">
+    <div class="minimap-head">
+      <span>3D 小地圖 · 點擊跳轉視角</span>
+      <span id="avatarFormBadge" class="mono cyan">差動雙脈衝</span>
+    </div>
+    <canvas id="minimapCanvas" width="248" height="72"></canvas>
+  </div>
 
-        <div class="legend-strip">
-          <span class="leg-item"><i class="dot cyan"></i>青色：送出 Prompt</span>
-          <span class="leg-item"><i class="dot emerald"></i>翠綠：GPU 推論運算</span>
-          <span class="leg-item"><i class="dot amber"></i>琥珀：回傳 AI 回答</span>
-        </div>
-      </aside>
-    </section>
-
-    <!-- ==================== 2. TOPOLOGY VIEWPORT + TRANSPORT CONTROLS ==================== -->
-    <section class="topology-section" aria-label="全流程電子訊號硬體拓撲圖">
-      <div class="topo-toolbar">
-        <div class="view-buttons" role="group" aria-label="全程總覽與局部放大">
-          <button type="button" class="view-btn active" data-view="overview">全程總覽</button>
-          <button type="button" class="view-btn" data-view="stage-1">放大① 主機板</button>
-          <button type="button" class="view-btn" data-view="stage-2">放大② 有線/Wi-Fi</button>
-          <button type="button" class="view-btn" data-view="stage-3">放大③ 光纖路由</button>
-          <button type="button" class="view-btn" data-view="stage-4">放大④ 資料中心 GPU</button>
-          <button type="button" class="view-btn" data-view="stage-5">⑤ 串流全圖</button>
-        </div>
-        <div class="zoom-tools">
-          <button id="zoomInBtn" type="button" class="mini-btn" title="放大視角">＋放大</button>
-          <button id="zoomOutBtn" type="button" class="mini-btn" title="縮小視角">－縮小</button>
-          <label class="auto-follow-toggle">
-            <input id="autoFollowCheck" type="checkbox" />
-            <span>跟隨階段自動放大</span>
-          </label>
-        </div>
+  <!-- ==================== COLLAPSIBLE RIGHT INTERACTIVE LAB DRAWER ==================== -->
+  <aside id="labDrawer" class="lab-drawer closed" aria-label="互動微實驗室與耗時總結抽屜">
+    <div class="drawer-top">
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="dtab active" data-lab="probe" role="tab" aria-selected="true">探點 A/B</button>
+        <button type="button" class="dtab" data-lab="packet" role="tab" aria-selected="false">路由封包</button>
+        <button type="button" class="dtab" data-lab="gpu" role="tab" aria-selected="false">雙 GPU 矩陣</button>
+        <button type="button" class="dtab" data-lab="split" role="tab" aria-selected="false">平行串流</button>
+        <button type="button" class="dtab" data-lab="summary" role="tab" aria-selected="false">耗時結算</button>
       </div>
+      <button id="closeDrawerBtn" type="button" class="icon-close" aria-label="收合實驗室">&times;</button>
+    </div>
 
-      <!-- Persistent Pause-Safe Direction Strip (Docked cleanly above canvas) -->
-      <div id="directionBanner" class="direction-banner request">
-        <span id="dirBadge" class="dir-pill">送出 Prompt</span>
-        <span id="dirFrom" class="dir-node">實體鍵盤 (Enter)</span>
-        <span class="dir-arrow" aria-hidden="true">━━▶</span>
-        <span id="dirTo" class="dir-node">PCH USB 控制器 → CPU</span>
-      </div>
-
-      <div class="canvas-container">
-        <canvas id="topologyCanvas" aria-label="從家用主機板到資料中心多 GPU 的互動拓撲圖"></canvas>
-      </div>
-
-      <!-- Playback Transport & Timeline Scrubber -->
-      <div class="transport-bar">
-        <div class="transport-buttons">
-          <button id="playPauseBtn" type="button" class="primary-btn" title="播放或暫停 (Space)">▶ 播放</button>
-          <button id="stepPrevBtn" type="button" class="mini-btn" title="上一步 (←)">◀ 上一步</button>
-          <button id="stepNextBtn" type="button" class="mini-btn" title="逐步前進 (→)">下一步 ▶</button>
-          <button id="replayBtn" type="button" class="mini-btn" title="重播 (R)">↻ 重播</button>
-        </div>
-
-        <div class="scrubber-wrap">
-          <div class="scrubber-markers">
-            <span>0 ms (Enter)</span>
-            <button id="markFirstToken" type="button" class="bookmark-tag cyan">① 首字算出</button>
-            <button id="markFirstDisplay" type="button" class="bookmark-tag amber">② 首段顯示</button>
-            <span>串流完成</span>
-          </div>
-          <input
-            id="timelineScrubber"
-            type="range"
-            min="0"
-            max="35"
-            step="0.05"
-            value="0"
-            aria-label="拖曳時間軸"
-          />
-        </div>
-      </div>
-
-      <!-- Current Step Narrative & Physical Medium Callout -->
-      <div class="narrative-bar" id="narrativeBar">
-        <div class="nar-left">
-          <div class="nar-meta">
-            <span id="stepIndexBadge" class="mono step-pill">步驟 1 / 16</span>
-            <span id="stepThreadTag" class="thread-pill">事件線 A：鍵盤硬體中斷</span>
-          </div>
-          <h2 id="stepTitle">按下 Enter：鍵盤經 USB 送出按鍵中斷</h2>
-          <p id="stepSummary"></p>
-        </div>
-        <div class="nar-right">
-          <div class="medium-box">
-            <span class="pf-tag">訊號介質與表現</span>
-            <div id="stepMedium"></div>
-          </div>
-          <div class="medium-box">
-            <span class="pf-tag">負責轉換的硬體／層級</span>
-            <div id="stepConverter"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. FOUR INTERACTIVE MICRO-LABS ==================== -->
-    <section class="labs-section" aria-label="四大互動深入實驗室">
-      <div class="labs-tabs" role="tablist">
-        <button type="button" class="lab-tab active" data-lab="probe" role="tab" aria-selected="true">
-          ① 主機板差動走線探點 A/B（ns 波形）
-        </button>
-        <button type="button" class="lab-tab" data-lab="packet" role="tab" aria-selected="false">
-          ② 路由器入口／出口 IP 封包檢視
-        </button>
-        <button type="button" class="lab-tab" data-lab="gpu" role="tab" aria-selected="false">
-          ③ 單／雙 GPU 可心算矩陣與 HBM 運算
-        </button>
-        <button type="button" class="lab-tab" data-lab="split" role="tab" aria-selected="false">
-          ④ 分割畫面：平行生成 ∥ 首段顯示
-        </button>
-      </div>
-
+    <div class="drawer-scroll">
       <div id="labPaneProbe" class="lab-pane active"></div>
       <div id="labPanePacket" class="lab-pane"></div>
       <div id="labPaneGpu" class="lab-pane"></div>
       <div id="labPaneSplit" class="lab-pane"></div>
-    </section>
-
-    <!-- ==================== 4. PARALLEL LATENCY GANTT & SUMMARY REPORT ==================== -->
-    <section class="gantt-section" aria-label="平行耗時拆解與模擬總結">
-      <div class="gantt-card">
-        <div class="lab-card-head">
-          <div>
-            <h3>端對端示意耗時與平行重疊時間條（單位：ms，皆為教學假設值）</h3>
-            <p class="lab-note">觀察哪些階段依序等待、哪些階段平行重疊（資料中心繼續 Decode ∥ 首段回覆飛回家中）。</p>
+      <div id="labPaneSummary" class="lab-pane">
+        <div class="lab-card">
+          <div class="lab-card-head">
+            <div>
+              <h3>端對端示意耗時與平行重疊時間條（假設值）</h3>
+              <p class="lab-note">所有時間皆標註為教學假設值；觀察資料中心續算與首段回傳之平行重疊。</p>
+            </div>
+            <span id="ganttModeBadge" class="badge-cyan">有線 1000BASE-T</span>
           </div>
-          <div id="ganttModeBadge" class="badge-cyan">目前模式：有線 1000BASE-T</div>
+          <div id="ganttChart" class="gantt-chart"></div>
         </div>
+        <div class="lab-card" style="margin-top:12px;">
+          <div class="lab-card-head">
+            <h3>本次模擬總等待時間結算</h3>
+            <button id="compareOtherModeBtn" type="button" class="mini-btn amber-outline">切換為 Wi-Fi 再跑一次 ➔</button>
+          </div>
+          <div id="summaryGrid" class="summary-grid"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-        <div id="ganttChart" class="gantt-chart"></div>
+  <!-- ==================== BOTTOM FLOATING COCKPIT CONTROLS ==================== -->
+  <footer class="cockpit-dock" aria-label="播放控制與方向說明列">
+    <div class="cockpit-top-row">
+      <div id="directionBanner" class="dir-strip request">
+        <span id="dirBadge" class="dir-pill">青色 · 送出 Prompt</span>
+        <span id="dirFrom" class="dir-node">實體鍵盤 (Enter)</span>
+        <span class="dir-arrow" aria-hidden="true">━━▶</span>
+        <span id="dirTo" class="dir-node">USB 差動線 → PCH</span>
       </div>
 
-      <div id="summaryCard" class="summary-card">
-        <div class="summary-head">
-          <h3>本次模擬時間結算報告</h3>
-          <button id="compareOtherModeBtn" type="button" class="mini-btn amber-outline">
-            切換為 Wi-Fi 再跑一次比較 ➔
-          </button>
-        </div>
-        <div id="summaryGrid" class="summary-grid"></div>
+      <div class="clock-strip">
+        <span class="clk-chip"><small>播放</small> <strong id="playTimeReadout" class="mono">00:00.0 / 00:41.0</strong></span>
+        <span class="clk-chip hi"><small id="simScaleLabel">示意耗時 (ms)</small> <strong id="simTimeReadout" class="mono cyan">0.0 ms</strong></span>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <footer class="site-footer">
-    <span>電子訊號傳送模擬器 · 全部運算與串流皆在本地瀏覽器模擬，不傳送任何輸入資料</span>
-    <a href="../../">返回 Gemini Hub 首頁</a>
+    <div class="cockpit-narrative">
+      <span id="stepIndexBadge" class="mono step-pill">1 / 18</span>
+      <strong id="stepTitle">按下 Enter：化身 USB 差動脈衝衝入主機板 PCH</strong>
+      <span id="stepSummary" class="nar-short"></span>
+      <button id="openRecLabBtn" type="button" class="mini-btn cyan-outline">🔍 開啟本段互動實驗</button>
+    </div>
+
+    <div class="cockpit-transport">
+      <div class="transport-btns">
+        <button id="playPauseBtn" type="button" class="primary-btn" title="播放或暫停 (Space)">▶ 播放</button>
+        <button id="stepPrevBtn" type="button" class="mini-btn" title="上一步 (←)">◀ 上一步</button>
+        <button id="stepNextBtn" type="button" class="mini-btn" title="逐步前進 (→)">下一步 ▶</button>
+        <button id="replayBtn" type="button" class="mini-btn" title="重播 (R)">↻ 重播</button>
+      </div>
+
+      <div class="scrubber-box">
+        <div class="scrubber-labels">
+          <span>0ms (Enter)</span>
+          <button id="markCpu" type="button" class="bm-btn">⚡ 微觀 CPU</button>
+          <button id="markFirstToken" type="button" class="bm-btn cyan">① 首字算出</button>
+          <button id="markFirstDisplay" type="button" class="bm-btn amber">② 首段顯示</button>
+          <span>串流完成</span>
+        </div>
+        <input id="timelineScrubber" type="range" min="0" max="41" step="0.05" value="0" aria-label="拖曳 3D 旅程時間軸" />
+      </div>
+    </div>
   </footer>
 
   <!-- ==================== TECHNICAL REFERENCES MODAL ==================== -->

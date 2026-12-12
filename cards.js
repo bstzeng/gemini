@@ -15,14 +15,14 @@
 window.HUB_CARDS = [
   {
     id: "signal-simulator",
-    title: "電子訊號傳送模擬器",
-    description: "按下 Enter 到螢幕出現第一段 AI 回覆之間究竟發生了什麼？用同一句 prompt 追蹤主機板差動波形、有線／Wi-Fi 切換、光纖路由封包與多 GPU 推論串流。",
+    title: "電子訊號傳送模擬器 3D",
+    description: "3D 第一人稱化身電子、電磁波與雷射光子！按下 Enter 衝入主機板、開蓋微觀深入 CPU 快取與 CMOS 電晶體、穿越有線雙絞線或 Wi-Fi、光纖全反射隧道與雙 GPU NVLink 推論，再化作琥珀光流飆回家中螢幕。",
     category: "密碼通訊",
     icon: "waveform",
     accent: "cyan",
     status: "active",
     href: "./pages/signal-simulator/",
-    tags: ["主機板", "有線/Wi-Fi", "光纖路由", "多GPU推論"]
+    tags: ["3D", "微觀CPU", "有線/Wi-Fi", "光纖與雙GPU"]
   },
   {
     id: "mother-bird",
