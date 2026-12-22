@@ -14,6 +14,17 @@
  */
 window.HUB_CARDS = [
   {
+    id: "everest-8848",
+    title: "聖母峰：世界之巔｜Project Everest 8848.86",
+    description: "Babylon.js 1:1 比例 3D 聖母峰南坡遠征！從大本營穿過昆布冰瀑鋁梯、西部冰斗、洛子冰壁、南坳至 8,848.86 m 峰頂，支援手動／半自動／全自動、500 名 NPC、2D/3D 地圖與登頂證書。",
+    category: "經典遊戲",
+    icon: "mountain",
+    accent: "cyan",
+    status: "active",
+    href: "./pages/everest-8848/",
+    tags: ["3D", "Babylon.js", "聖母峰", "1:1地形"]
+  },
+  {
     id: "signal-simulator",
     title: "電子訊號傳送模擬器 3D",
     description: "3D 第一人稱化身電子、電磁波與雷射光子！按下 Enter 衝入主機板、開蓋微觀深入 CPU 快取與 CMOS 電晶體、穿越有線雙絞線或 Wi-Fi、光纖全反射隧道與雙 GPU NVLink 推論，再化作琥珀光流飆回家中螢幕。",

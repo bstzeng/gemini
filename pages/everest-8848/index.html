@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>聖母峰：世界之巔｜Project Everest 8848.86</title>
+  <meta name="description" content="1:1 比例 3D 聖母峰尼泊爾南坡商業遠征模擬：從大本營穿過昆布冰瀑鋁梯、西部冰斗、洛子冰壁、南坳與東南稜線，直登海拔 8,848.86 公尺世界之巔。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1829'/%3E%3Cpath d='M4 25L14 8l5 8 3-4 6 13H4z' fill='%23e2e8f0'/%3E%3Cpath d='M14 8l2.8 4.6-2.8 1.5-2.8-1.5L14 8z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.babylonjs.com/babylon.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/babylonjs@7.36.0/babylon.js'"></script>
+</head>
+<body>
+  <!-- Fullscreen Babylon.js 3D Viewport -->
+  <canvas id="render-canvas" aria-label="聖母峰 3D 渲染畫面"></canvas>
+
+  <!-- 3D Projected Major Himalayan Peak Labels (Q64) -->
+  <div id="peak-labels-layer" class="peak-labels-layer" aria-hidden="true"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-card">
+      <div class="demo-pill">示意重建 · 1:1 南坡連續路線</div>
+      <h1>聖母峰：世界之巔</h1>
+      <p class="loading-sub">Project Everest 8848.86 · Babylon.js (WebGPU / WebGL 2)</p>
+      <div class="spinner"></div>
+      <p id="loading-status" class="loading-status">初始化中…</p>
+    </div>
+  </div>
+
+  <!-- Restore HUD Button (when all UI is hidden with H) -->
+  <button id="btn-hud-restore" class="hud-restore-btn" type="button" hidden>顯示介面 (H)</button>
+
+  <!-- Dynamic HUD Layer (Q61) -->
+  <div id="hud-root" class="hud-root" data-hud-mode="dynamic">
+    <header class="hud-top">
+      <div class="hud-left">
+        <a class="glass-btn back-btn" href="../../" title="返回 Gemini Hub 首頁">← 首頁</a>
+        <span class="demo-badge" title="固定種子示意重建地形與路線，非現實導航用途">示意重建</span>
+        <div class="elev-chip">
+          <span class="chip-label">海拔</span>
+          <strong id="hud-elev" class="mono">5364.0 m</strong>
+          <span id="hud-temp" class="temp-tag">-4.0°C</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="clock-weather">
+          <span id="hud-clock" class="mono">Day 1 · 15:30</span>
+          <span class="sep">·</span>
+          <span id="hud-weather">☀️ 晴朗</span>
+          <span class="sep">·</span>
+          <span id="hud-dir">⬆️ 攻頂方向</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div id="hud-progress-fill" class="progress-fill"></div></div>
+          <span id="hud-progress-text" class="mono">0.0% · 0.00 km</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-open-map" class="glass-btn" type="button" title="開啟 2D/3D 遠征地圖 (M)">🗺️ 地圖</button>
+        <button id="btn-open-guide" class="glass-btn" type="button" title="閱讀繁中導覽與歷史檔案">📜 導覽</button>
+        <button id="btn-toggle-hud" class="glass-btn" type="button" title="切換 HUD 模式：動態 / 完整 / 隱藏 (H)">👁 HUD</button>
+        <button id="btn-open-menu" class="glass-btn" type="button" title="存檔、設定、回放與效能監控 (Esc)">⚙️ 選單</button>
+      </div>
+    </header>
+
+    <!-- Status Strip: Gear, Rope Carabiner, Altitude Speed Curve -->
+    <div class="hud-substrip">
+      <span id="hud-rope" class="status-pill">自由行走區</span>
+      <span id="hud-gear" class="status-pill">大本營羽絨外套・登山杖</span>
+      <span id="hud-speed-factor" class="status-pill">高海拔步速 100%</span>
+      <span id="offroute-pill" class="status-pill warn" hidden>⚠️ 已偏離主線，請依藍色導引線或路旗返回</span>
+    </div>
+
+    <!-- Guide Short Banner (Q60) -->
+    <div id="guide-banner" class="guide-banner" hidden>
+      <div class="guide-banner-head">
+        <strong id="guide-banner-title">遠征導覽</strong>
+        <button class="tiny-close" type="button" onclick="this.closest('#guide-banner').hidden=true">✕</button>
+      </div>
+      <p id="guide-banner-text"></p>
+    </div>
+
+    <!-- Camp Facility Inspect Popup (Q48) -->
+    <div id="facility-banner" class="facility-banner" hidden></div>
+
+    <!-- Region Title Cinematic Banner (Q57) -->
+    <div id="region-banner" class="region-banner" hidden>
+      <h2 id="region-title">聖母峰大本營</h2>
+      <p id="region-sub">海拔 5,364 m</p>
+    </div>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="hud-bottom">
+      <div class="control-group">
+        <button id="btn-mode-drive" class="glass-btn accent" type="button" title="切換 手動 / 半自動 / 全自動 (F)">操控：手動</button>
+        <button id="btn-mode-cam" class="glass-btn" type="button" title="切換 第三人稱 / 第一人稱 / 自由攝影 (V)">視角：第三人稱</button>
+      </div>
+
+      <div class="control-group speed-group" title="調整時間倍率 (1× – 60×)，不因地形強制降速">
+        <button id="btn-speed-down" class="glass-btn icon-only" type="button" aria-label="降低時間倍率">−</button>
+        <span id="hud-speed-val" class="speed-readout mono">1×</span>
+        <button id="btn-speed-up" class="glass-btn icon-only" type="button" aria-label="提高時間倍率">+</button>
+      </div>
+
+      <div class="hotkey-hint">
+        <kbd>WASD</kbd> 移動 · <kbd>Shift</kbd> 跑 · <kbd>Space</kbd> 跳 · 拖曳環視 · <kbd>F</kbd> 自動 · <kbd>V</kbd> 視角 · <kbd>M</kbd> 地圖 · <kbd>+/-</kbd> 倍速
+      </div>
+    </footer>
+
+    <!-- Touch Controls (Mobile/Tablet, Q21) -->
+    <div class="touch-controls">
+      <div id="touch-joystick" class="touch-joystick" aria-label="虛擬移動搖桿">
+        <div id="touch-knob" class="touch-knob"></div>
+      </div>
+      <button id="touch-jump" class="touch-jump" type="button">跳躍</button>
+    </div>
+  </div>
+
+  <!-- 3D Replay Floating Bar (Q65) -->
+  <div id="replay-bar" class="replay-bar" hidden>
+    <span id="replay-progress">3D 回放中…</span>
+    <button id="btn-replay-speed" class="glass-btn" type="button">速度 6×</button>
+    <button id="btn-replay-stop" class="glass-btn danger" type="button">結束回放</button>
+  </div>
+
+  <!-- Camp Time-Lapse Cutscene Overlay (Q49, Skippable) -->
+  <div id="timelapse-overlay" class="timelapse-overlay" hidden>
+    <div class="timelapse-card">
+      <span class="demo-pill">營地休整縮時（不增加步行距離）</span>
+      <h2 id="timelapse-label">營地休整中…</h2>
+      <div id="timelapse-clock" class="timelapse-clock mono">Day 2 · 02:00</div>
+      <div class="timelapse-track"><div id="timelapse-fill" class="timelapse-fill"></div></div>
+      <button id="btn-skip-timelapse" class="primary-btn" type="button">略過縮時 ⏭</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Opening Expedition Briefing Modal (Q56) -->
+  <div id="briefing-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel briefing-panel">
+      <div class="briefing-hero">
+        <div class="demo-pill">示意重建（固定種子 1:1 連續南坡路線）· 非現實導航用途</div>
+        <h1>聖母峰：世界之巔</h1>
+        <p class="subtitle">Project Everest 8848.86 — 尼泊爾南坡商業遠征 3D 模擬</p>
+      </div>
+
+      <div class="briefing-grid">
+        <section class="briefing-box">
+          <h3>🗺️ 1:1 連續攻頂路線</h3>
+          <ol class="camp-steps">
+            <li><b>EBC 大本營 (5,364 m)</b>：旺季帳篷群、祈福經幡、醫療與補給營區</li>
+            <li><b>昆布冰瀑 → C1 (6,065 m)</b>：冰塔迷宮、深邃冰裂縫、水平與垂直鋁梯、藍冰洞</li>
+            <li><b>西部冰斗 → C2 (6,400 m)</b>：沉默之谷開闊雪原，適合 5×–10× 倍速前進</li>
+            <li><b>洛子冰壁 → C3 (7,200 m)</b>：45° 藍冰壁、自動扣接固定繩、穿出山谷雲海</li>
+            <li><b>黃帶 → 日內瓦岩脊 → 南坳 C4 (7,950 m)</b>：地質岩帶、清山環境教育站</li>
+            <li><b>陽台 → 南峰 → 雪簷 → 峰頂 (8,848.86 m)</b>：21:00 頭燈光龍出發，晨光中登頂</li>
+          </ol>
+        </section>
+
+        <section class="briefing-box">
+          <h3>🧗 12 人商業遠征隊（全山 500 名 NPC）</h3>
+          <div id="briefing-roster" class="roster-grid"></div>
+          <label class="name-field">
+            <span>你的登頂證書姓名：</span>
+            <input id="input-climber-name" type="text" value="台灣遠征隊員" maxlength="24" />
+          </label>
+        </section>
+      </div>
+
+      <div class="briefing-actions">
+        <button id="btn-start-expedition" class="primary-btn lg" type="button">🏔️ 開始遠征（大本營手動出發）</button>
+        <button id="btn-start-auto" class="secondary-btn lg" type="button">🤖 全自動隊伍帶路（5×）</button>
+        <button id="btn-continue-save" class="secondary-btn" type="button" hidden>繼續上次行程</button>
+        <button id="btn-start-explore" class="ghost-btn" type="button">🦅 自由探索模式（飛行 / 辨識山峰）</button>
+      </div>
+
+      <div class="briefing-jump-row">
+        <span>或從主選單直達地標（分段探索）：</span>
+        <select id="briefing-landmark-select"></select>
+        <button id="btn-briefing-jump" class="mini-btn" type="button">直達該地標</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2D / 3D Interactive Map Modal (Q63) -->
+  <div id="map-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel map-panel">
+      <div class="modal-header">
+        <div>
+          <h2>🗺️ 聖母峰南坡 2D / 3D 遠征地圖</h2>
+          <p class="muted">點擊地圖上任一營地或地標圓點可快速前往（主線模式跳段將註記為「分段探索」）</p>
+        </div>
+        <button id="btn-close-map" class="glass-btn" type="button">✕ 關閉 (M)</button>
+      </div>
+      <div class="map-toolbar">
+        <button id="btn-map-2d3d" class="mini-btn" type="button">切換 3D 地形圖</button>
+        <label class="chk-pill"><input id="chk-map-slope" type="checkbox" /> 坡度熱圖</label>
+        <label class="chk-pill"><input id="chk-map-npcs" type="checkbox" checked /> 顯示 500 NPC 與隊伍</label>
+      </div>
+      <canvas id="map-canvas" width="940" height="540" class="map-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Guide & Historical Archive Modal (Q39, Q40, Q60) -->
+  <div id="guide-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel guide-panel">
+      <div class="modal-header">
+        <h2>📜 遠征導覽紀錄與聖母峰歷史檔案</h2>
+        <button id="btn-close-guide" class="glass-btn" type="button">✕ 關閉</button>
+      </div>
+      <div class="guide-columns">
+        <section>
+          <h3>🧭 本次行程導覽重讀</h3>
+          <div id="guide-log-list" class="guide-log-list">
+            <p class="muted">出發後各路段導覽短文將記錄於此，可隨時重讀。</p>
+          </div>
+        </section>
+        <section>
+          <h3>🏛️ 查證歷史事件與環境教育</h3>
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings, Save Manager & Telemetry Menu (Q61-Q65, Q77) -->
+  <div id="menu-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel menu-panel">
+      <div class="modal-header">
+        <h2>⚙️ 遠征選單・存檔管理與系統設定</h2>
+        <button id="btn-close-menu" class="glass-btn" type="button">✕ 繼續遊戲</button>
+      </div>
+
+      <div class="menu-grid">
+        <section class="menu-section">
+          <h3>💾 本機 IndexedDB 多槽存檔</h3>
+          <div class="save-bar">
+            <select id="save-slot-select">
+              <option value="slot-1">手動存檔槽 1</option>
+              <option value="slot-2">手動存檔槽 2</option>
+              <option value="slot-3">手動存檔槽 3</option>
+            </select>
+            <button id="btn-manual-save" class="primary-btn" type="button">立即儲存</button>
+          </div>
+          <div id="save-slots-list" class="save-slots-list"></div>
+
+          <div class="menu-quick-actions">
+            <button id="btn-menu-replay" class="secondary-btn" type="button">🎬 播放 3D 足跡回放</button>
+            <button id="btn-menu-cert" class="secondary-btn" type="button">📜 預覽成果報告 / 證書</button>
+            <button id="btn-toggle-explore" class="ghost-btn" type="button">🦅 切換 登山 / 自由探索 模式</button>
+          </div>
+        </section>
+
+        <section class="menu-section">
+          <h3>🎛️ 導航、畫質與顯示設定</h3>
+          <div class="settings-list">
+            <label><input id="set-ground-line" type="checkbox" checked /> 顯示地面導引線</label>
+            <label><input id="set-waypoint" type="checkbox" checked /> 顯示前方目標光柱</label>
+            <label><input id="set-peak-labels" type="checkbox" checked /> 常駐喜馬拉雅主要山峰中英海拔標籤</label>
+            <label><input id="set-sensitive" type="checkbox" checked /> 顯示死亡地帶歷史紀念標記（非血腥）</label>
+            <label><input id="set-taiwan-flag" type="checkbox" /> 峰頂與紀念證書加入台灣旗幟 🇹🇼</label>
+            <label><input id="set-reduce-shake" type="checkbox" /> 減弱雪崩鏡頭震動</label>
+            <label><input id="set-mute" type="checkbox" /> 靜音所有環境音與音效</label>
+            <label class="select-row">
+              <span>渲染畫質（效能優先）：</span>
+              <select id="set-quality">
+                <option value="high">高畫質</option>
+                <option value="medium">平衡（行動裝置推薦）</option>
+                <option value="low">效能優先（低階裝置）</option>
+              </select>
+            </label>
+          </div>
+          <div id="telemetry-box" class="telemetry-box"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summit Celebration & Post-Summit 3 Choices Modal (Q20, Q50, Q65) -->
+  <div id="summit-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel summit-panel">
+      <div class="demo-pill">世界之巔 · 8,848.86 m · 示意重建遊戲紀念</div>
+      <h2 id="summit-heading">🏔️ 登頂成功！海拔 8,848.86 公尺</h2>
+      <div id="summit-badge" class="summit-badge"></div>
+      <div id="summit-stats" class="summit-stats-grid"></div>
+
+      <div class="cert-preview-wrap">
+        <img id="cert-preview-img" alt="登頂證書預覽" />
+      </div>
+
+      <div class="summit-options">
+        <label class="chk-pill"><input id="chk-summit-tw-flag" type="checkbox" /> 合照與證書加入台灣旗幟 🇹🇼</label>
+        <button id="btn-download-cert" class="primary-btn" type="button">📥 下載登頂證書 PNG</button>
+        <button id="btn-start-replay" class="secondary-btn" type="button">🎬 觀看 3D 攀登回放</button>
+      </div>
+
+      <div class="summit-three-choices">
+        <button id="btn-summit-stay" class="ghost-btn" type="button">🌅 留在峰頂賞景與拍照</button>
+        <button id="btn-summit-descend" class="primary-btn" type="button">⬇️ 轉身親自沿原路下山至 EBC</button>
+        <button id="btn-summit-fast-ebc" class="secondary-btn" type="button">🚁 快速返回大本營</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

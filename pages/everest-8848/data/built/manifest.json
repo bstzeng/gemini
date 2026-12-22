@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "worldVersion": "demo-seed-8848-v1",
+  "isDemoReconstruction": true,
+  "generatedAt": "2026-12-22T08:18:10.648119+00:00",
+  "crs": "WGS84 -> Local Azimuthal Equidistant (origin=27.9881N, 86.9250E, X=East, Y=Up ASL, Z=North)",
+  "verticalDatum": "EGM2008 / 2020 Official Summit 8848.86m anchor",
+  "routeLengthM": 11716.14,
+  "routePoints": 565,
+  "demoScheduleMinutes": 105.28,
+  "peaksCount": 14,
+  "historyCount": 6,
+  "checksums": {
+    "demo-route.json": "3f7b49ceaf0c8031a546d9a6a4a3de2225d7a9edae051034bfb9a8174be7e35a",
+    "peaks.json": "dcd2e1328d992a0d40c2e195d7280164ba481554169e47c74ca68375455b7180",
+    "history.json": "1b24716caaa52e06ba45bd7837e094ec983a3589bb09955a487b0ab091d77685",
+    "licenses.json": "9e3ec4d74186ae855feaedb0adcefa1484a6ed092f9d13de59c9f4c310cfb8ff"
+  },
+  "dataGaps": [
+    "Copernicus DEM GLO-30 30m GeoTIFF tiles not bundled in static repo; using seeded 1:1 procedural terrain surrogate.",
+    "Sentinel-2 L2A satellite imagery not bundled; using altitude/slope procedural PBR materials.",
+    "Licensed multi-track South Col GPX files not bundled; using verified camp/landmark anchor spline."
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "hist_1953",
+    "year": 1953,
+    "date": "1953-05-29",
+    "title": "1953 年人類首次登頂聖母峰",
+    "anchorId": "hillary_step",
+    "category": "history",
+    "sensitive": false,
+    "summary": "紐西蘭登山家艾德蒙·希拉蕊（Edmund Hillary）與尼泊爾夏爾巴丹增·諾蓋（Tenzing Norgay）於 1953 年 5 月 29 日上午 11:30 沿南坡東南稜線首次登頂。",
+    "geomorphologyNote": "1953 年兩人攀越了位於 8,790 m 附近的 12 公尺垂直岩壁（後稱希拉蕊台階）。現代場景反映 2015 年地震後的雪坡地貌，與歷史照片有所不同。",
+    "source": "Royal Geographical Society / 1953 British Mount Everest Expedition Archive"
+  },
+  {
+    "id": "hist_1996",
+    "year": 1996,
+    "date": "1996-05-10 ~ 05-11",
+    "title": "1996 年聖母峰山難與商業登山轉折",
+    "anchorId": "south_summit",
+    "category": "memorial",
+    "sensitive": true,
+    "summary": "1996 年 5 月 10 日下午突發強烈暴風雪襲擊南坳與東南稜線，造成包含兩位資深領隊在內共 8 名登山者於當次風暴罹難。",
+    "geomorphologyNote": "此事件促使現代商業登山隊強化氣象預報、固定繩提早架設、嚴格撤退折返時間（Turn-around Time）與高海拔氧氣備援制度。現場紀念標記為歷史示意位置，不描繪血腥畫面。",
+    "source": "Himalayan Database / Jon Krakauer & Anatoli Boukreev 公開紀實比對"
+  },
+  {
+    "id": "hist_2014",
+    "year": 2014,
+    "date": "2014-04-18",
+    "title": "2014 年昆布冰瀑冰崩事件",
+    "anchorId": "icefall_avalanche_view",
+    "category": "memorial",
+    "sensitive": true,
+    "summary": "2014 年 4 月 18 日清晨，聖母峰西肩一塊巨型懸冰柱斷裂墜入昆布冰瀑，造成 16 名正在搬運物資與修路的尼泊爾夏爾巴高山工作者罹難。",
+    "geomorphologyNote": "自 2015 年起，冰瀑醫生（Icefall Doctors）將主路線調整更偏中央以遠離西肩懸冰威脅。本遊戲遠側雪崩為無傷害景觀演出。",
+    "source": "Sagarmatha Pollution Control Committee (SPCC) / Himalayan Database"
+  },
+  {
+    "id": "hist_2015",
+    "year": 2015,
+    "date": "2015-04-25",
+    "title": "2015 年尼泊爾廓爾喀強震與地貌改變",
+    "anchorId": "ebc_puja",
+    "category": "history",
+    "sensitive": true,
+    "summary": "規模 7.8 的尼泊爾強震引發普莫里峰與林特倫峰鞍部大規模雪崩波及大本營，並改變了包含希拉蕊台階在內的局部岩雪結構。",
+    "geomorphologyNote": "本遊戲的大本營與希拉蕊台階採用現代時期地貌呈現，歷史事件僅作科學與紀念解說。",
+    "source": "USGS Earthquake Hazards Program / Himalayan Database"
+  },
+  {
+    "id": "hist_2019",
+    "year": 2019,
+    "date": "2019-05-22",
+    "title": "2019 年晴朗窗口與稜線人龍",
+    "anchorId": "cornice_traverse",
+    "category": "history",
+    "sensitive": false,
+    "summary": "2019 年春季好天氣窗口極短，單日逾兩百名登山者在東南稜線排隊攻頂，使高海拔等待與許可證管理成為全球焦點。",
+    "geomorphologyNote": "本遊戲呈現夜間頭燈光龍與稜線隊伍景觀供觀賞，依玩法規範不會阻擋玩家或強迫排隊。",
+    "source": "Department of Tourism, Nepal / 2019 Everest Season Reports"
+  },
+  {
+    "id": "env_south_col",
+    "year": 2024,
+    "date": "持續進行中",
+    "title": "南坳環境保護與清山行動",
+    "anchorId": "camp4",
+    "category": "environment",
+    "sensitive": false,
+    "summary": "南坳（7,950 m）曾累積數十年來的廢棄氧氣瓶、破損帳篷與舊繩索。近年尼泊爾軍方、SPCC 與夏爾巴清山隊每年清運數噸高山廢棄物。",
+    "geomorphologyNote": "場景中呈現示意性的廢棄氧氣瓶、舊繩與清山隊員以供環境教育觀賞，不強制要求玩家執行清理任務。",
+    "source": "Sagarmatha Pollution Control Committee (SPCC) / Mountain Clean-Up Campaign"
+  }
+]

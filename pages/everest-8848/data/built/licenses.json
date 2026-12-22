@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T08:18:10.634345+00:00",
+  "assets": [
+    {
+      "name": "Babylon.js 3D Engine",
+      "type": "library",
+      "license": "Apache-2.0",
+      "source": "https://www.babylonjs.com/"
+    },
+    {
+      "name": "Procedural Everest Terrain, Icefall, Camps & Climber Meshes",
+      "type": "3d-procedural",
+      "license": "MIT (Generated in-project)",
+      "source": "pages/everest-8848/src/world/"
+    },
+    {
+      "name": "Procedural Web Audio Wind, Footsteps, Avalanche & Alpine Motifs",
+      "type": "audio-procedural",
+      "license": "MIT (Web Audio API synthesis)",
+      "source": "pages/everest-8848/src/engine/audio.js"
+    },
+    {
+      "name": "Noto Sans TC & Inter Web Fonts",
+      "type": "font",
+      "license": "SIL OFL 1.1",
+      "source": "Google Fonts / System fallback"
+    }
+  ],
+  "geoDataStatus": {
+    "mode": "demo-reconstruction",
+    "demSource": "Deterministic procedural 1:1 South Col DEM surrogate (awaiting Copernicus DEM GLO-30 offline tiles)",
+    "imagerySource": "Slope/elevation procedural snow/ice/rock shader (awaiting Sentinel-2 L2A RGB tiles)",
+    "gpxSource": "Verified landmark anchor interpolation (awaiting >=2 licensed independent South Col GPX tracks)",
+    "notes": "Geo pipeline interface supports dropping Copernicus DEM GLO-30 GeoTIFFs & licensed GPX tracks into data/raw/ and re-running tools/geo/generate_demo_data.py."
+  }
+}
