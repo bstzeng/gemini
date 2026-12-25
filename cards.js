@@ -14,6 +14,17 @@
  */
 window.HUB_CARDS = [
   {
+    id: "rctp-tower-atc",
+    title: "桃園塔台 3D：我是航管員｜RCTP Tower ATC",
+    description: "日系清爽 3D 桃園國際機場（RCTP）塔台空管模擬！支援手機平板觸控與雙畫面（3D 塔台＋進離場雷達／ASDE-X 地面圖），指揮中華、長榮、星宇、虎航、ANA、JAL、國泰與全貨機，挑戰六大班表、濃霧盲操、颱風 Mayday 與 AI 副手。",
+    category: "經典遊戲",
+    icon: "tower",
+    accent: "cyan",
+    status: "active",
+    href: "./pages/rctp-tower-atc/",
+    tags: ["3D", "桃園機場", "航管員", "空管塔台"]
+  },
+  {
     id: "everest-8848",
     title: "聖母峰：世界之巔｜Project Everest 8848.86",
     description: "Babylon.js 1:1 比例 3D 聖母峰南坡遠征！從大本營穿過昆布冰瀑鋁梯、西部冰斗、洛子冰壁、南坳至 8,848.86 m 峰頂，支援手動／半自動／全自動、500 名 NPC、2D/3D 地圖與登頂證書。",

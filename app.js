@@ -1,5 +1,7 @@
 (function () {
   const ICONS = {
+    tower:
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M5 7h14l-1.5 4h-11L5 7z"/><path d="M7.5 11h9l-1 11h-7l-1-11z"/><path d="M10 15h4"/><path d="M4 22h16"/></svg>',
     mountain:
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>',
     feather:
